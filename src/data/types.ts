@@ -14,25 +14,31 @@ export type Concern =
   | "contouring"
   | "rejuvenation";
 
-export type TreatmentCategory = "injectables" | "skin" | "laser" | "body" | "wellness";
-
 export type Treatment = {
   slug: string;
   name: LocalizedText;
   shortDescription: LocalizedText;
   description: LocalizedText;
-  category: TreatmentCategory;
+  /** Strongest first: the first one decides which concern the treatment is filed under. */
   concerns: Concern[];
   image: string;
   durationMinutes: number;
   recovery: LocalizedText;
+  /** SAR, per session */
+  priceFrom: number;
+  course: LocalizedText;
+  lasts: LocalizedText;
+  notSuitable: LocalizedText;
 };
 
 export type Doctor = {
   slug: string;
   name: LocalizedText;
   specialty: LocalizedText;
+  credential: LocalizedText;
   experienceYears: number;
+  /** Treatments this doctor performs. The booking form recommends by it. */
+  treatmentSlugs: string[];
   expertiseAreas: LocalizedText[];
   languages: string[];
   bio: LocalizedText;
@@ -43,7 +49,9 @@ export type Package = {
   slug: string;
   name: LocalizedText;
   description: LocalizedText;
-  includes: LocalizedText[];
+  sessions: number;
+  /** SAR, whole program */
+  priceFrom: number;
   treatmentSlugs: string[];
   image: string;
 };
@@ -61,6 +69,7 @@ export type Result = {
 export type Testimonial = {
   id: string;
   quote: LocalizedText;
-  authorInitial: string;
+  author: LocalizedText;
+  age: number;
   treatmentSlug?: string;
 };

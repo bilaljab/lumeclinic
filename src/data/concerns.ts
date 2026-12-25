@@ -1,60 +1,42 @@
-import type { Concern, LocalizedText, TreatmentCategory } from "./types";
-
-/** Treatment Explorer filter labels (PRD §6.4) — concern-first, not medical terminology. */
-export const concernLabels: Record<Concern, LocalizedText> = {
-  glow: { en: "Glow", ar: "الإشراقة" },
-  hydration: { en: "Hydration", ar: "الترطيب" },
-  acne: { en: "Acne", ar: "حب الشباب" },
-  pigmentation: { en: "Pigmentation", ar: "التصبغات" },
-  "fine-lines": { en: "Fine Lines", ar: "خطوط التعبير" },
-  contouring: { en: "Contouring", ar: "النحت" },
-  rejuvenation: { en: "Rejuvenation", ar: "التجديد" },
-};
-
-export const concernOrder: Concern[] = [
-  "glow",
-  "hydration",
-  "acne",
-  "pigmentation",
-  "fine-lines",
-  "contouring",
-  "rejuvenation",
-];
+import type { Concern, LocalizedText, Treatment } from "./types";
 
 /**
- * Choice architecture (post-audit P1): the Explorer's 7 individual concern
- * chips plus "All" exceeded the ~4-chunk working-memory guideline. Grouping
- * into 4 meaningful clusters (+ All) keeps every concern reachable — nothing
- * removed — while cutting the number of decisions a visitor scans at once.
+ * The words a visitor would use for what bothers them (PRD §6.4). The index
+ * filter and the booking form share these, so one treatment never carries two
+ * different labels.
  */
-export type ConcernGroup = "glow-hydration" | "clarity" | "renewal" | "contouring";
+export type ConcernGroup = "dullness" | "acne" | "dark-spots" | "fine-lines" | "body";
 
 export const concernGroups: Record<ConcernGroup, Concern[]> = {
-  "glow-hydration": ["glow", "hydration"],
-  clarity: ["acne", "pigmentation"],
-  renewal: ["fine-lines", "rejuvenation"],
-  contouring: ["contouring"],
+  dullness: ["glow", "hydration"],
+  acne: ["acne"],
+  "dark-spots": ["pigmentation"],
+  "fine-lines": ["fine-lines", "rejuvenation"],
+  body: ["contouring"],
 };
 
 export const concernGroupLabels: Record<ConcernGroup, LocalizedText> = {
-  "glow-hydration": { en: "Glow & Hydration", ar: "الإشراقة والترطيب" },
-  clarity: { en: "Clarity", ar: "النقاء" },
-  renewal: { en: "Renewal", ar: "التجديد" },
-  contouring: { en: "Contouring", ar: "النحت" },
+  dullness: { en: "Dull or dry skin", ar: "بشرة باهتة أو جافة" },
+  acne: { en: "Acne and marks", ar: "حب الشباب وآثاره" },
+  "dark-spots": { en: "Dark spots", ar: "البقع الداكنة" },
+  "fine-lines": { en: "Fine lines", ar: "الخطوط الدقيقة" },
+  body: { en: "Body shape", ar: "شكل الجسم" },
 };
 
-export const concernGroupOrder: ConcernGroup[] = ["glow-hydration", "clarity", "renewal", "contouring"];
+export const concernGroupOrder: ConcernGroup[] = ["dullness", "acne", "dark-spots", "fine-lines", "body"];
 
-/** Featured Treatments' image caption (raw category slug rendered untranslated on /ar — Phase 05 known issue). */
-export const categoryLabels: Record<TreatmentCategory, LocalizedText> = {
-  skin: { en: "Skin", ar: "البشرة" },
-  laser: { en: "Laser", ar: "الليزر" },
-  body: { en: "Body", ar: "الجسم" },
-  injectables: { en: "Injectables", ar: "الحقن" },
-  wellness: { en: "Wellness", ar: "العافية" },
-};
+/** A treatment lists its concerns strongest first; the first one names it. */
+export function primaryGroup(treatment: Treatment): ConcernGroup {
+  return concernGroupOrder.find((group) => concernGroups[group].includes(treatment.concerns[0])) ?? concernGroupOrder[0];
+}
 
-/** Doctors' spoken-language list (Doctor.languages is plain English strings) — untranslated on /ar without this. */
+/** Treatments for a concern, the ones made for it before the ones that merely help. */
+export function treatmentsFor(group: ConcernGroup, treatments: Treatment[]) {
+  const rank = (tr: Treatment) => tr.concerns.findIndex((c) => concernGroups[group].includes(c));
+  return treatments.filter((tr) => rank(tr) >= 0).sort((a, b) => rank(a) - rank(b));
+}
+
+/** Doctors' spoken languages (Doctor.languages holds plain English strings). */
 export const languageLabels: Record<string, LocalizedText> = {
   Arabic: { en: "Arabic", ar: "العربية" },
   English: { en: "English", ar: "الإنجليزية" },

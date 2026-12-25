@@ -32,13 +32,11 @@ export function packageWhatsAppMessage(packageName: LocalizedText): LocalizedTex
   };
 }
 
-export function bookingWhatsAppMessage(treatmentName: LocalizedText | null): LocalizedText {
+/** The whole request, line by line, so the clinic can act on the message alone. Rows arrive already localized. */
+export function bookingWhatsAppMessage(rows: string[][]): LocalizedText {
+  const details = rows.map(([label, value]) => `${label}: ${value}`).join("\n");
   return {
-    en: treatmentName
-      ? `Hi ${siteConfig.brandName}, I just requested a consultation for ${treatmentName.en} and wanted to follow up.`
-      : `Hi ${siteConfig.brandName}, I just requested a consultation and wanted to follow up.`,
-    ar: treatmentName
-      ? `مرحباً ⁦${siteConfig.brandName}⁩، أرسلت للتو طلب استشارة بخصوص ${treatmentName.ar} وأود المتابعة.`
-      : `مرحباً ⁦${siteConfig.brandName}⁩، أرسلت للتو طلب استشارة وأود المتابعة.`,
+    en: `Hi ${siteConfig.brandName}, I'd like to request a consultation.\n${details}`,
+    ar: `مرحباً ⁦${siteConfig.brandName}⁩، أود طلب استشارة.\n${details}`,
   };
 }

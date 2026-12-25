@@ -1,48 +1,33 @@
 import type { Result } from "./types";
 
 /**
- * The Before/After scroll-scrubbed peak (Phase 05 signature move,
- * LUME_CREATIVE_DIRECTION.md "Signature move") — kept separate from
- * `results` below so the existing 3-item pointer-drag gallery in
- * `BeforeAfter.tsx` stays untouched, with no repeated pair on the page.
+ * Every pair is cut from one frame of the hero film: "after" is the frame,
+ * "before" is the same pixels with the condition painted in
+ * (scripts/generate-results.py). Fictional demo content, see
+ * siteConfig.fictionalContentDisclaimer. A real clinic swaps in its own
+ * consented photography here.
  */
+
+/** The scroll-driven peak (BeforeAfterPeak.tsx). Landscape 16:9, face to the right of frame. */
 export const peakResult: Result = {
-  slug: "renewal-rejuvenation-6-weeks",
-  treatmentSlug: "renewal-rejuvenation-therapy",
-  doctorSlug: "noor-al-sabhan",
-  beforeImage: "/images/results/renewal-rejuvenation-before.jpg",
-  afterImage: "/images/results/renewal-rejuvenation-after.jpg",
+  slug: "pigmentation-6-weeks",
+  treatmentSlug: "luminous-pigmentation-correction",
+  doctorSlug: "layla-al-faisal",
+  beforeImage: "/images/results/pigment-before.jpg",
+  afterImage: "/images/results/pigment-after.jpg",
   sessions: 4,
   timeframe: { en: "6 weeks", ar: "6 أسابيع" },
 };
 
-/** Fictional demo content — see siteConfig.fictionalContentDisclaimer. */
+/** Drag-to-compare pairs (BeforeAfter.tsx), landscape 4:3. `timeframe` follows "over" / "خلال", so Arabic takes the genitive. */
 export const results: Result[] = [
-  {
-    slug: "radiant-peel-8-weeks",
-    treatmentSlug: "radiant-peel",
-    doctorSlug: "layla-al-faisal",
-    beforeImage: "/images/results/radiant-peel-before.jpg",
-    afterImage: "/images/results/radiant-peel-after.jpg",
-    sessions: 3,
-    timeframe: { en: "8 weeks", ar: "8 أسابيع" },
-  },
   {
     slug: "line-relax-2-weeks",
     treatmentSlug: "line-relax",
     doctorSlug: "noor-al-sabhan",
-    beforeImage: "/images/results/line-relax-before.jpg",
-    afterImage: "/images/results/line-relax-after.jpg",
+    beforeImage: "/images/results/lines-before.jpg",
+    afterImage: "/images/results/lines-after.jpg",
     sessions: 1,
-    timeframe: { en: "2 weeks", ar: "أسبوعان" },
-  },
-  {
-    slug: "contour-sculpt-12-weeks",
-    treatmentSlug: "contour-sculpt",
-    doctorSlug: "omar-al-harbi",
-    beforeImage: "/images/results/contour-sculpt-before.jpg",
-    afterImage: "/images/results/contour-sculpt-after.jpg",
-    sessions: 5,
-    timeframe: { en: "12 weeks", ar: "12 أسبوعاً" },
+    timeframe: { en: "2 weeks", ar: "أسبوعين" },
   },
 ];

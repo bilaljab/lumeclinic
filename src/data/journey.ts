@@ -20,8 +20,8 @@ export const journeySteps: JourneyStep[] = [
     number: "02",
     title: { en: "Personalized Plan", ar: "الخطة المخصصة" },
     description: {
-      en: "Your doctor maps a treatment arc against your skin analysis — never a generic package.",
-      ar: "يضع طبيبك خطة علاجية مبنية على تحليل بشرتك، لا باقة عامة جاهزة.",
+      en: "Your doctor builds it from your skin analysis, with prices and dates in writing.",
+      ar: "يبنيها طبيبك على تحليل بشرتك، بأسعار ومواعيد مكتوبة.",
     },
   },
   {
@@ -29,7 +29,7 @@ export const journeySteps: JourneyStep[] = [
     title: { en: "Treatment", ar: "العلاج" },
     description: {
       en: "Sessions run at a pace your skin can actually absorb, with results tracked between visits.",
-      ar: "تُجرى الجلسات بوتيرة تستطيع بشرتك استيعابها، مع متابعة النتائج بين الزيارات.",
+      ar: "تسير الجلسات بوتيرة تتحملها بشرتك، مع متابعة النتائج بين الزيارات.",
     },
   },
   {
@@ -37,14 +37,14 @@ export const journeySteps: JourneyStep[] = [
     title: { en: "Aftercare", ar: "العناية اللاحقة" },
     description: {
       en: "A home-care plan and follow-up check-ins that carry the result well past the appointment itself.",
-      ar: "خطة عناية منزلية ومتابعات تحمل النتيجة إلى ما بعد الموعد نفسه.",
+      ar: "خطة عناية منزلية ومتابعات تحافظ على النتيجة بعد انتهاء الجلسات.",
     },
   },
   {
     number: "05",
     title: { en: "Results", ar: "النتائج" },
     description: {
-      en: "Progress reviewed against your original analysis — honestly, including what to expect next.",
+      en: "Progress reviewed against your original analysis, honestly, including what to expect next.",
       ar: "تُراجع النتائج مقارنة بتحليلك الأول بصدق، بما في ذلك ما يمكن توقعه لاحقاً.",
     },
   },

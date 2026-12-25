@@ -1,15 +1,12 @@
-/*
- * `scrollcraft` pre-declared before Tailwind's own `theme, base, components,
- * utilities` layers register, so it sits BELOW all of them in cascade-layer
- * priority. The engine's stylesheet (never hand-edited, per its own rule —
- * see the ScrollCraft theming block below) resets `a`/`button` color via
- * plain unlayered rules; without this, "unlayered always beats layered"
- * would make those resets win over every `.text-canvas`/`.text-ink`/etc.
- * Tailwind utility on any link or button sitewide, regardless of specificity.
- */
-@layer scrollcraft;
 @import "tailwindcss";
-@import "../lib/scrollcraft/scrollcraft.css" layer(scrollcraft);
+
+/* a phone held sideways, and everything that uses the side-by-side film layout */
+@custom-variant short (@media (max-height: 500px) and (orientation: landscape));
+@custom-variant wide {
+  @media (min-width: 64rem), (max-height: 500px) and (orientation: landscape) {
+    @slot;
+  }
+}
 
 /*
  * LUMÉ design tokens — source of truth per CLAUDE.md ("colors, type scale,
@@ -21,12 +18,17 @@
   /* direction-aware type vars — Latin defaults here, flipped under [dir="rtl"] below.
      Arabic display headlines need line-height >= 1.3 (diacritics) and normal
      tracking (negative/positive tracking breaks connected letterforms) per
-     the arabic-design skill; Latin editorial display wants tight leading and
+     the arabic-design skill (Markazi is the exception, see [dir="rtl"]); Latin editorial display wants tight leading and
      negative tracking instead. */
   --font-ui: var(--font-general-sans);
   --font-heading: var(--font-fraunces);
   --tracking-display: -0.02em;
-  --tracking-label: 0.08em;
+  --tracking-label: 0.01em;
+  --tracking-uppercase: 0.06em;
+  --size-display-xl: clamp(2.75rem, min(7vw, 13svh), 6.5rem);
+  --size-display-l: clamp(2.25rem, 3.6vw, 3.5rem);
+  --size-display-m: clamp(1.5rem, 2.2vw, 2.125rem);
+  --size-label: 0.8125rem;
   --leading-display-xl: 0.95;
   --leading-display-l: 1;
   --leading-display-m: 1.05;
@@ -34,12 +36,20 @@
 
 [dir="rtl"] {
   --font-ui: var(--font-ibm-plex-sans-arabic);
-  --font-heading: var(--font-noto-kufi-arabic);
+  --font-heading: var(--font-markazi-text);
   --tracking-display: normal;
   --tracking-label: normal;
-  --leading-display-xl: 1.3;
-  --leading-display-l: 1.3;
-  --leading-display-m: 1.35;
+  --tracking-uppercase: normal;
+  /* Markazi and Plex Arabic both draw smaller than their Latin partners at the same size.
+     Markazi's letters fill only about three quarters of their line, so these leadings
+     still clear the marks above and below. */
+  --size-display-xl: clamp(3.25rem, min(7.4vw, 14svh), 6.75rem);
+  --size-display-l: clamp(2.75rem, 4.4vw, 4.25rem);
+  --size-display-m: clamp(1.875rem, 2.7vw, 2.625rem);
+  --size-label: 0.9375rem;
+  --leading-display-xl: 1.1;
+  --leading-display-l: 1.1;
+  --leading-display-m: 1.15;
 }
 
 /* references other custom properties (the direction swap above), so this
@@ -55,15 +65,15 @@
      caps were the main reason a section's heading had already scrolled past
      by the time its content was readable. Caps down, floors barely touched,
      so mobile is close to unchanged and desktop stops overshooting. */
-  --text-display-xl: clamp(3.25rem, 7vw, 6.5rem);
+  --text-display-xl: var(--size-display-xl);
   --text-display-xl--line-height: var(--leading-display-xl);
   --text-display-xl--letter-spacing: var(--tracking-display);
 
-  --text-display-l: clamp(2.25rem, 3.6vw, 3.5rem);
+  --text-display-l: var(--size-display-l);
   --text-display-l--line-height: var(--leading-display-l);
   --text-display-l--letter-spacing: var(--tracking-display);
 
-  --text-display-m: clamp(1.5rem, 2.2vw, 2.125rem);
+  --text-display-m: var(--size-display-m);
   --text-display-m--line-height: var(--leading-display-m);
   --text-display-m--letter-spacing: var(--tracking-display);
 
@@ -73,9 +83,10 @@
   --text-body: 1rem;
   --text-body--line-height: 1.6;
 
-  --text-label: 0.8125rem;
+  --text-label: var(--size-label);
   --text-label--line-height: 1.4;
   --text-label--letter-spacing: var(--tracking-label);
+  --tracking-caps: var(--tracking-uppercase);
 }
 
 /* static tokens, no indirection needed */
@@ -89,6 +100,8 @@
   --color-accent: #5c2333;
   --color-accent-hover: #451a26;
   --color-ground-deep: #15110e;
+  /* the ivory the product stills are graded to: image plates, quiet panels */
+  --color-plate: #efe8df;
 
   /* radii: 0-4px only, per "avoid excessive rounded containers" */
   --radius-xs: 2px;
@@ -103,8 +116,8 @@
   /* section rhythm — brought down from 128px/56px desktop/mobile (post-audit:
      sections read as oversized, heading scrolled out before content arrived).
      Still generous editorial air, no longer a full screenful of padding. */
-  --spacing-section-y-sm: 3rem;
-  --spacing-section-y: 5.5rem;
+  --spacing-section-y-sm: 4.5rem;
+  --spacing-section-y: 8rem;
   --spacing-page-x-sm: 1.25rem;
   --spacing-page-x: 3rem;
 
@@ -116,6 +129,7 @@
    read directly by transition-duration/GSAP in Phase 04, not by a class name */
 :root {
   --duration-micro: 200ms;
+  --nav-h: 4.5rem;
 }
 
 /* @layer base so unlayered specificity doesn't beat Tailwind's own layered
@@ -125,19 +139,42 @@
   body {
     background: var(--color-canvas);
     color: var(--color-ink);
+    font-family: var(--font-ui);
+    overflow-x: clip;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  ::selection {
+    background: var(--color-accent);
+    color: var(--color-canvas);
   }
 }
 
 /* every primary CTA on the page links to an in-page anchor (#treatments,
-   #booking-form, etc.) under the sticky navbar (~75px) — without this, the
+   #booking-form, etc.) under the sticky navbar — without this, the
    target heading lands clipped underneath it. */
 html {
-  scroll-padding-top: 80px;
+  scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--nav-h) + 0.5rem);
+  scrollbar-color: color-mix(in oklab, var(--color-ink) 28%, transparent) transparent;
 }
 
 :focus-visible {
   outline: 2px solid var(--color-accent);
   outline-offset: 2px;
+}
+/* headings and panels focused by script, to move the reading position */
+[tabindex="-1"]:focus-visible {
+  outline: none;
+}
+.on-dark :focus-visible {
+  outline-color: var(--color-canvas);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -152,8 +189,8 @@ html {
 }
 
 /*
- * Grain texture overlay — fine fractal-noise, kept low-opacity so full-bleed
- * imagery (Hero, Final CTA) reads as an intentional editorial material
+ * Grain texture overlay — fine fractal-noise, kept low-opacity so the
+ * full-bleed closing image reads as an intentional editorial material
  * rather than a flat photo.
  */
 .grain::before {
@@ -181,50 +218,6 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
   opacity: 1;
 }
 
-/* horizontal scroll-snap rails (Featured Treatments) hide the native scrollbar but stay keyboard/touch scrollable */
-.rail {
-  scrollbar-width: none;
-}
-.rail::-webkit-scrollbar {
-  display: none;
-}
-
-/*
- * ScrollCraft theming (Phase 05) — the engine (public/scrollcraft.js/.css) is
- * never hand-edited; per its own rule, brand identity is applied by
- * overriding its --sc-* tokens, not its device CSS. `html:root` (specificity
- * 0,1,1) deliberately outranks the engine's own bare `:root` rule (0,1,0) so
- * this mapping wins regardless of which stylesheet's <link>/<style> lands
- * later in <head>.
- */
-html:root {
-  --sc-canvas: var(--color-canvas);
-  --sc-surface: var(--color-border);
-  --sc-ink: var(--color-ink);
-  --sc-ink-soft: var(--color-neutral);
-  --sc-accent: var(--color-accent);
-  --sc-accent-ink: var(--color-canvas);
-  --sc-font-display: var(--font-heading);
-  --sc-font-text: var(--font-ui);
-}
-
-/*
- * ScrollCraft's .sc-copy--lead/--trail are hard physical-direction (left/
- * right), since the engine has no concept of writing direction. Mirror them
- * under RTL here rather than in the engine file — arabic-design skill work,
- * same pattern already used for the direction-aware type-token cascade above.
- */
-[dir="rtl"] .sc-copy--lead {
-  left: auto;
-  right: var(--sc-gutter);
-}
-[dir="rtl"] .sc-copy--trail {
-  inset-inline: auto;
-  left: var(--sc-gutter);
-  right: auto;
-  text-align: left;
-}
-
 /*
  * Mobile nav drawer slide direction. Not done with Tailwind's rtl:/ltr:
  * variants: `translate-x-full`/`-translate-x-full` behind those variants
@@ -244,4 +237,99 @@ html:root {
 }
 [dir="rtl"] .mobile-nav-panel[data-open="true"] {
   transform: translateX(0);
+}
+/* the shadow belongs to the open drawer only: off-canvas it smeared a grey band
+   down the edge of every page */
+.mobile-nav-panel[data-open="true"] {
+  box-shadow: 0 0 48px rgb(32 27 24 / 0.18);
+}
+
+/* the language switch names the other language in its own script */
+[dir="ltr"] [lang="ar"] {
+  font-family: var(--font-ibm-plex-sans-arabic);
+  font-size: 1rem;
+  letter-spacing: normal;
+}
+
+/* The brand name is Latin in both locales and always wears the display serif. */
+.wordmark {
+  font-family: var(--font-fraunces);
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+/*
+ * Mirrored film. The face looks away from the headline in both directions, so
+ * under RTL the whole media layer flips (and every mask or wipe inside it flips
+ * with it) instead of the Arabic headline landing on hair.
+ */
+[dir="rtl"] .mirror-rtl {
+  transform: scaleX(-1);
+}
+
+/* Portrait media that dissolves into the page instead of ending at an edge. */
+@utility dissolve {
+  mask-image: linear-gradient(to bottom, #000 68%, transparent);
+  @variant wide {
+    mask-image: linear-gradient(var(--dissolve-angle, 90deg), transparent, #000 30%), linear-gradient(to bottom, #000 82%, transparent);
+    mask-composite: intersect;
+  }
+}
+
+/* Hero entrance: the headline comes into focus, as if the light found it. CSS,
+   not JS, so it starts at first paint and never flashes on hydration. */
+@media (prefers-reduced-motion: no-preference) {
+  .focus-in {
+    animation: focus-in 1.1s var(--ease-editorial) both;
+    animation-delay: calc(var(--i, 0) * 140ms + 120ms);
+  }
+  @keyframes focus-in {
+    from {
+      opacity: 0;
+      filter: blur(var(--focus-blur, 0));
+      transform: translateY(0.18em);
+    }
+  }
+}
+/* the blur is costly to raster on phones; there the headline only rises and fades */
+@media (min-width: 1024px) {
+  .focus-in {
+    --focus-blur: 14px;
+  }
+}
+
+/*
+ * Before/after peak. --p (0 to 1) is written by PeakLight from scroll. The
+ * "after" photograph fades in with it; the WebGL light passes paint the same
+ * change on top where they are available.
+ */
+.peak-after {
+  opacity: var(--p, 0);
+}
+/* this frame isn't mirrored as a whole (see PeakLight), so its mask turns instead */
+/* the canvas or the photographs, never both: whichever is hidden costs no compositing */
+.peak-media:not([data-painted]) > .peak-canvas,
+.peak-media[data-painted] > :not(.peak-canvas) {
+  opacity: 0;
+}
+
+[dir="rtl"] .peak-media {
+  --dissolve-angle: -90deg;
+}
+.peak-rail {
+  transform: scaleX(var(--p, 0));
+  transform-origin: left;
+}
+[dir="rtl"] .peak-rail {
+  transform-origin: right;
+}
+/* no scrubbing: hold both states side by side, before at the reading start */
+@media (prefers-reduced-motion: reduce) {
+  .peak-after {
+    opacity: 1;
+    mask-image: linear-gradient(100deg, transparent 54%, #000 62%);
+  }
+  .peak-rail {
+    transform: none;
+  }
 }

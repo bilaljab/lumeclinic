@@ -1,114 +1,84 @@
 import Image from "next/image";
 import { getTranslations } from "next-intl/server";
-import { BLUR_DATA_URL } from "@/lib/blurPlaceholder";
+import { Container } from "@/components/ui/Container";
+import { BookingIntentCta } from "@/components/booking/BookingIntentCta";
 import { peakResult } from "@/data/results";
 import { treatments } from "@/data/treatments";
 import { doctors } from "@/data/doctors";
 import type { LocalizedText } from "@/data/types";
+import { PeakLight } from "./PeakLight";
 
 /**
- * The page's engineered peak (LUME_CREATIVE_DIRECTION.md "Signature move") —
- * a bidirectional scroll-scrubbed transformation reveal, distinct from the
- * pointer-drag `BeforeAfterSlider` gallery below it. Pure data-sc-* markup
- * driven by the ScrollCraft engine (public/scrollcraft.js): data-sc-reveal
- * with a full "0 1" window makes the after-image clip-path track scroll
- * progress directly, in both directions, for the whole pinned span.
+ * The page's one loud moment. The face from the hero returns with the
+ * condition the treatment addresses. Each session is one pass of light across
+ * it, and each pass leaves the pigment lighter, so the picture always agrees
+ * with the rail beneath it. Runs in both scroll directions.
+ *
+ * Layers: two aligned photographs that cross-fade in CSS (works with no WebGL,
+ * and holds a static split under reduced motion), then PeakLight's canvas
+ * painting the whole picture, with refraction and light.
  */
 export async function BeforeAfterPeak({ lang }: { lang: keyof LocalizedText }) {
   const t = await getTranslations({ locale: lang, namespace: "results" });
+  const cta = await getTranslations({ locale: lang, namespace: "cta" });
   const a11y = await getTranslations({ locale: lang, namespace: "a11y" });
-  const isRtl = lang === "ar";
 
   const treatment = treatments.find((tr) => tr.slug === peakResult.treatmentSlug);
   const doctor = doctors.find((d) => d.slug === peakResult.doctorSlug);
   if (!treatment || !doctor) return null;
 
+  const media = "object-cover object-[46%_40%] wide:object-[0%_40%]";
+
   return (
-    <section id="results" data-sc-act="pin" data-sc-span="2.5" className="bg-ink text-canvas">
-      <div data-sc-stage>
-        {/* `position: relative` lives on this plain inner div, never on the
-            `data-sc-stage` element itself: Tailwind's utilities layer always
-            outranks the `scrollcraft` layer (see the cascade-layer note atop
-            globals.css), so a `relative` class placed directly on the stage
-            div permanently wins over the engine's own `.sc-stage` rule
-            (`position: sticky`) once JS attaches it — killing the pin/scrub
-            entirely. Putting it here instead gives the absolute children a
-            positioned ancestor immediately (no FOUC before JS runs) without
-            ever fighting the stage element's own position. */}
-        <div className="relative h-full w-full">
-          {/* next/image's `fill` requires a parent with position absolute/fixed/
-              relative — the stage itself is `position: sticky` (set by the
-              engine's .sc-stage rule), which Next's dev warning doesn't accept,
-              so the fill image gets its own absolute wrapper instead. */}
-          <div className="absolute inset-0">
-            <Image
-              src={peakResult.beforeImage}
-              alt={treatment.name[lang]}
-              fill
-              sizes="100vw"
-              placeholder="blur"
-              blurDataURL={BLUR_DATA_URL}
-              className="object-cover"
-            />
-          </div>
-          <div
-            className="absolute inset-0"
-            data-sc-reveal={isRtl ? "right" : "left"}
-            data-sc-reveal-at="0 1"
-          >
+    <section id="results" className="peak relative h-[260svh] motion-reduce:h-auto">
+      <div className="sticky top-0 isolate flex h-svh flex-col justify-end overflow-hidden motion-reduce:relative">
+        <div className="peak-media absolute inset-x-0 top-0 -z-10 h-[64svh] [@media(max-height:700px)]:h-[54svh] lg:h-full! short:start-auto short:end-0 short:h-[72svh]! short:w-[72%] short:dissolve">
+          <div className="mirror-rtl absolute inset-0">
+            <Image src={peakResult.beforeImage} alt={`${treatment.name[lang]}: ${a11y("beforeLabel")}`} fill sizes="100vw" className={media} />
             <Image
               src={peakResult.afterImage}
-              alt={treatment.name[lang]}
+              alt={`${treatment.name[lang]}: ${a11y("afterLabel")}`}
               fill
               sizes="100vw"
-              placeholder="blur"
-              blurDataURL={BLUR_DATA_URL}
-              className="object-cover"
+              className={`peak-after ${media}`}
             />
           </div>
-
-          {/* Not the engine's own .sc-scrim--lead/--trail here: those color-mix
-              against --sc-canvas, which html:root remaps to our cream --color-
-              canvas for the rest of the page — that would paint a light scrim
-              behind light text. Ink-keyed gradient instead. */}
-          <div className="absolute inset-0 z-[5] bg-gradient-to-t from-ink/85 via-ink/25 to-transparent" />
-
-          <div className="sc-copy sc-copy--lead" data-sc-cue="0 0.78 0">
-            {/* Glass panel: contrast that holds regardless of what's under the
-                scrub at any given scroll position, independent of the gradient
-                layers above (which darken the frame, not guarantee a floor). */}
-            <div className="rounded-sm bg-ink/45 px-6 py-5 backdrop-blur-md">
-              <h2 className="font-display text-display-l text-canvas" data-sc-kinetic="lines">
-                {t("peakHeading")}
-              </h2>
-              <dl className="mt-6 flex flex-wrap gap-x-8 gap-y-2 text-label uppercase tracking-label text-canvas/70">
-                <div className="flex gap-2">
-                  <dt className="text-canvas/50">{t("treatmentLabel")}</dt>
-                  <dd>{treatment.name[lang]}</dd>
-                </div>
-                <div className="flex gap-2">
-                  <dt className="text-canvas/50">{t("doctorLabel")}</dt>
-                  <dd>{doctor.name[lang]}</dd>
-                </div>
-                <div className="flex gap-2">
-                  <dt className="text-canvas/50">{t("sessionsLabel")}</dt>
-                  <dd>{peakResult.sessions}</dd>
-                </div>
-                <div className="flex gap-2">
-                  <dt className="text-canvas/50">{t("timeframeLabel")}</dt>
-                  <dd>{peakResult.timeframe[lang]}</dd>
-                </div>
-              </dl>
-            </div>
-          </div>
-
-          <span className="pointer-events-none absolute bottom-6 end-6 z-20 rounded-xs bg-ink/80 px-2 py-1 text-label uppercase tracking-label text-canvas">
-            {a11y("beforeLabel")}
-          </span>
-          <span className="pointer-events-none absolute bottom-6 start-6 z-20 rounded-xs bg-ink/80 px-2 py-1 text-label uppercase tracking-label text-canvas">
-            {a11y("afterLabel")}
-          </span>
+          <div className="absolute inset-x-0 -bottom-px h-1/3 bg-gradient-to-t from-canvas to-transparent" />
+          <PeakLight beforeSrc={peakResult.beforeImage} afterSrc={peakResult.afterImage} sessions={peakResult.sessions} />
         </div>
+
+        <Container className="w-full pb-24 short:pb-20 lg:pb-10">
+          <h2 className="max-w-[7ch] font-display short:max-w-none text-display-xl">{t("peakHeading")}</h2>
+          <p className="mt-4 max-w-md text-body text-ink/85 short:mt-1 short:max-w-72 short:text-label lg:mt-6 lg:max-w-sm">
+            {t("peakCaption", {
+              treatment: treatment.name[lang],
+              caption: t("caption", { sessions: peakResult.sessions, time: peakResult.timeframe[lang], doctor: doctor.name[lang] }),
+            })}
+          </p>
+          <BookingIntentCta
+            intent={{ treatmentSlug: treatment.slug, doctorSlug: doctor.slug }}
+            className="mt-5 short:mt-2"
+            aria-label={`${cta("bookTreatment")}: ${treatment.name[lang]}`}
+          >
+            {cta("bookTreatment")}
+          </BookingIntentCta>
+
+          <div className="mt-6 short:mt-3 lg:mt-10">
+            <div aria-hidden className="relative h-px bg-ink/25">
+              <div className="peak-rail absolute inset-x-0 -top-px h-[3px] bg-accent" />
+            </div>
+            <div className="mt-3 flex justify-between text-label short:mt-1">
+              <span>{a11y("beforeLabel")}</span>
+              {Array.from({ length: peakResult.sessions }, (_, i) => (
+                <span key={i} className="hidden text-ink/85 sm:inline">
+                  {t("sessionNumber", { n: i + 1 })}
+                </span>
+              ))}
+              <span>{t("afterTime", { time: peakResult.timeframe[lang] })}</span>
+            </div>
+            <p className="mt-3 text-label text-neutral short:mt-0">{t("simulated")}</p>
+          </div>
+        </Container>
       </div>
     </section>
   );

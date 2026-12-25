@@ -1,25 +1,30 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { useEffect, useRef, useState } from "react";
+import { useBookingIntent } from "./BookingIntentContext";
+
+const loadFlow = () => import("./BookingFlow").then((mod) => mod.BookingFlow);
+const BookingFlow = dynamic(loadFlow, { ssr: false });
 
 /**
- * react-hook-form + zod (BookingFlow's dependencies) shipped in every page's
- * initial JS even though the form is below-fold and interaction-only.
- * ssr:false defers the fetch to client mount, matching the same pattern
- * SpatialShowcase.tsx already uses for its WebGL chunk. The skeleton mirrors
- * the real form's shape (progress rail + treatment grid) so there's no blank
- * flash on a conversion-critical section.
+ * react-hook-form and zod are fetched when the visitor comes within two
+ * screens of the form or presses a booking button that carries a choice.
+ * BookingSection reserves the height, so nothing shifts when it arrives.
  */
-export const BookingFlowLazy = dynamic(() => import("./BookingFlow").then((mod) => mod.BookingFlow), {
-  ssr: false,
-  loading: () => (
-    <div className="flex animate-pulse flex-col gap-8" aria-hidden="true">
-      <div className="h-1 w-full bg-border" />
-      <div className="grid gap-3 sm:grid-cols-2">
-        {Array.from({ length: 6 }).map((_, i) => (
-          <div key={i} className="h-16 border border-border bg-border/40" />
-        ))}
-      </div>
-    </div>
-  ),
-});
+export function BookingFlowLazy() {
+  const ref = useRef<HTMLDivElement>(null);
+  const [near, setNear] = useState(false);
+  const { intent } = useBookingIntent();
+  const wanted = near || Boolean(intent);
+
+  useEffect(() => {
+    const placeholder = ref.current;
+    if (!placeholder) return;
+    const observer = new IntersectionObserver(([entry]) => entry.isIntersecting && setNear(true), { rootMargin: "200% 0px" });
+    observer.observe(placeholder);
+    return () => observer.disconnect();
+  }, []);
+
+  return wanted ? <BookingFlow /> : <div ref={ref} aria-hidden className="h-14 border-b border-border" />;
+}

@@ -1,74 +1,41 @@
-import { Container } from "@/components/ui/Container";
-import { ImageWrapper } from "@/components/ui/ImageWrapper";
+import Image from "next/image";
 import { brandStatementBeats } from "@/data/brandStatement";
+import { cn } from "@/lib/cn";
 import type { LocalizedText } from "@/data/types";
+import { NarrativeStage } from "./NarrativeStage";
 
 /**
- * Skin → Science → Results narrative (PRD §6.3) — the page's `pin` act
- * (LUME_CREATIVE_DIRECTION.md feeling-curve table, beat 2).
- *
- * "Skin" uses the greet form (already visible when the pin engages, never
- * fades in from nothing) — both because it's the beat's actual meaning
- * ("we start with what's there") and because a pinned act whose first
- * content is a plain fade-in shows an empty stage for its whole ramp-in
- * (devices.md "Ground or greet"); this section has no image/colour ground
- * to fall back on otherwise. "Science" gets the act's one kinetic headline
- * (devices.md: at most one per act). "Results" closes with a plain
- * fade+rise, `to=1` so it can never get stuck lit through the un-pin slide
- * (devices.md cue contract).
+ * Skin, Science, Results (PRD §6.3). The three words are the headings, at hero
+ * scale. On desktop the words scroll while one full-height photograph beside
+ * them is wiped from beat to beat (NarrativeStage). On smaller screens each
+ * beat simply carries its own photograph. Copy is never hidden or faded, so
+ * there is no scroll position at which this section is empty.
  */
-const cueWindows: Record<string, string> = {
-  skin: "0 1 0 0",
-  science: "0.3 1 0.3 0",
-  results: "0.6 1 0.3 0",
-};
-
 export function BrandStatement({ lang }: { lang: keyof LocalizedText }) {
   return (
-    <section
-      id="brand-statement"
-      data-sc-act="pin"
-      data-sc-span="2"
-      data-sc-mobile-flow
-      className="bg-canvas pt-12 md:pt-0"
-    >
-      <div data-sc-stage className="flex items-center">
-        <Container>
-          <div className="grid gap-12 md:grid-cols-3 md:gap-8">
-            {brandStatementBeats.map((beat, i) => (
-              <div
-                key={beat.slug}
-                data-sc-cue={cueWindows[beat.slug]}
-                className="flex flex-col gap-5 border-s border-border ps-6 md:border-s-0 md:ps-0"
-                style={i === 1 ? { marginTop: "clamp(0px, 4vw, 3rem)" } : undefined}
-              >
-                {beat.slug === "science" ? (
-                  <ImageWrapper
-                    src="/images/brand/science.jpg"
-                    alt=""
-                    fill
-                    sizes="(min-width: 768px) 33vw, 100vw"
-                    wrapperClassName="aspect-[3/2] md:order-first"
-                  />
-                ) : null}
-                <p className="text-label uppercase tracking-label text-accent">{beat.label[lang]}</p>
-                {beat.slug === "science" ? (
-                  <h2
-                    className="font-display text-display-m"
-                    data-sc-cue={cueWindows[beat.slug]}
-                    data-sc-kinetic="lines"
-                  >
-                    {beat.headline[lang]}
-                  </h2>
-                ) : (
-                  <h2 className="font-display text-display-m">{beat.headline[lang]}</h2>
-                )}
-                <p className="max-w-sm text-body text-ink/80">{beat.body[lang]}</p>
-              </div>
-            ))}
-          </div>
-        </Container>
+    <section id="brand-statement" className="relative lg:grid lg:grid-cols-2">
+      <div className="lg:ps-[max(var(--spacing-page-x),calc((100vw-var(--container-contained))/2+var(--spacing-page-x)))]">
+        {brandStatementBeats.map((beat) => (
+          <article key={beat.slug} data-beat className="flex flex-col justify-center lg:min-h-[70svh]">
+            <div className="relative aspect-square sm:aspect-[3/2] lg:hidden">
+              <Image src={beat.image} alt="" fill sizes="100vw" className="object-cover" style={{ objectPosition: beat.focus }} />
+            </div>
+            <div className="px-page-x-sm pt-8 pb-16 md:px-page-x lg:p-0 lg:pe-16">
+              <h2 className="font-display text-display-xl">{beat.label[lang]}</h2>
+              <p className="mt-6 font-display text-display-m">{beat.headline[lang]}</p>
+              <p className="mt-4 max-w-md text-body-l text-ink/80">{beat.body[lang]}</p>
+            </div>
+          </article>
+        ))}
       </div>
+
+      <NarrativeStage>
+        {brandStatementBeats.map((beat, i) => (
+          <div key={beat.slug} data-plate className={cn("absolute inset-0 overflow-hidden bg-canvas", i > 0 && "motion-safe:[clip-path:inset(100%_0_0_0)]")}>
+            <Image src={beat.image} alt="" fill sizes="50vw" className="object-cover" style={{ objectPosition: beat.focus }} />
+          </div>
+        ))}
+      </NarrativeStage>
     </section>
   );
 }

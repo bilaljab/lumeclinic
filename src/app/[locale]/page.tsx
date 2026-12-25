@@ -7,7 +7,7 @@ import { Doctors } from "@/components/doctors/Doctors";
 import { TreatmentJourney } from "@/components/sections/TreatmentJourney";
 import { Packages } from "@/components/packages/Packages";
 import { Trust } from "@/components/sections/Trust";
-import { FinalCta } from "@/components/sections/FinalCta";
+import { Faq } from "@/components/sections/Faq";
 import { BookingSection } from "@/components/booking/BookingSection";
 import { BookingIntentProvider } from "@/components/booking/BookingIntentContext";
 import type { LocalizedText } from "@/data/types";
@@ -31,7 +31,7 @@ export default async function HomePage({
       <TreatmentJourney lang={lang} />
       <Packages lang={lang} />
       <Trust lang={lang} />
-      <FinalCta lang={lang} />
+      <Faq lang={lang} />
       <BookingSection lang={lang} />
     </BookingIntentProvider>
   );

@@ -30,7 +30,7 @@ Display and body faces are deliberately *not* the templated Playfair+Inter or Fr
 
 - **Display:** **Fraunces** (variable, optical-size axis). Soft, warm-contrast serif with enough personality to carry a 7–8rem hero headline without going cold-luxury or trendy-Didone. Used at low optical size ("soft") for big display, higher optical size for smaller headings so it doesn't get spindly.
 - **Body/UI:** **General Sans** (Fontshare, self-hosted via `next/font/local`). Clean, warm-neutral grotesk — pairs with Fraunces' warmth better than a mechanical grotesk like Inter (also the single most-seen default; explicitly avoided here for that reason).
-- **Arabic display:** **Noto Kufi Arabic** — geometric confidence that echoes Fraunces' contrast and picks up the "scientific / soft technology" keyword without going calligraphic-traditional.
+- **Arabic display:** **Markazi Text** — an editorial Naskh with real thick and thin strokes, so Arabic headlines carry the same contrast as Fraunces. It draws small, so its sizes are about a quarter larger. *(Replaced Noto Kufi Arabic in Phase 12b: Kufi is close to monoline, and Arabic headlines read as a sans next to the English serif.)*
 - **Arabic body/UI:** **IBM Plex Sans Arabic** — clean companion to General Sans, wide weight range, strong screen legibility.
 
   *(These four are a directional pick for this phase. Finalizing Arabic pairing, kerning, and line-height against real Arabic copy is `arabic-design` skill work — see Unresolved Decisions.)*

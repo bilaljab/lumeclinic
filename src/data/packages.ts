@@ -1,19 +1,21 @@
-import type { Package } from "./types";
+import type { LocalizedText, Package } from "./types";
+
+/** Said once for all of them, so each program lists only what sets it apart. */
+export const programsIntro: LocalizedText = {
+  en: "Each includes the consultation, a skin analysis and follow-up care. Treat it as a starting point: your doctor adjusts it to you.",
+  ar: "يشمل كل برنامج الاستشارة وتحليل البشرة والمتابعة بعد العلاج، وهو نقطة بداية يعدّلها طبيبك بما يناسبك.",
+};
 
 export const packages: Package[] = [
   {
     slug: "the-lume-glow",
     name: { en: "The LUMÉ Glow", ar: "برنامج ⁦LUMÉ⁩ غلو" },
     description: {
-      en: "A personalized program for radiance — consultation, analysis, and a treatment arc built around your skin's actual needs.",
-      ar: "برنامج مخصص للإشراقة، يشمل الاستشارة وتحليل البشرة ورحلة علاجية مبنية على احتياجات بشرتك الفعلية.",
+      en: "For skin that looks tired. Hydration first, then a light peel once the barrier can take it.",
+      ar: "للبشرة المتعبة: نبدأ بالترطيب، ثم تقشير خفيف حين يصبح حاجز البشرة جاهزاً له.",
     },
-    includes: [
-      { en: "Personalized consultation", ar: "استشارة مخصصة" },
-      { en: "Skin analysis", ar: "تحليل البشرة" },
-      { en: "3-session treatment arc", ar: "رحلة علاجية من 3 جلسات" },
-      { en: "Aftercare program", ar: "برنامج عناية لاحقة" },
-    ],
+    sessions: 3,
+    priceFrom: 2100,
     treatmentSlugs: ["hydraglow-facial", "radiant-peel"],
     image: "/images/packages/the-lume-glow.jpg",
   },
@@ -21,14 +23,11 @@ export const packages: Package[] = [
     slug: "the-lume-renewal",
     name: { en: "The LUMÉ Renewal", ar: "برنامج ⁦LUMÉ⁩ رينوال" },
     description: {
-      en: "A regenerative program for skin that's lost density or bounce — paced across sessions rather than rushed into one visit.",
-      ar: "برنامج تجديدي للبشرة التي فقدت كثافتها أو مرونتها، موزّع على عدة جلسات بدل التسرع في زيارة واحدة.",
+      en: "For skin that has lost density or bounce, paced across sessions rather than rushed into one visit.",
+      ar: "للبشرة التي فقدت كثافتها أو مرونتها، موزّع على عدة جلسات بدل ضغطه في زيارة واحدة.",
     },
-    includes: [
-      { en: "Personalized consultation", ar: "استشارة مخصصة" },
-      { en: "4-session regenerative arc", ar: "رحلة تجديدية من 4 جلسات" },
-      { en: "Aftercare program", ar: "برنامج عناية لاحقة" },
-    ],
+    sessions: 4,
+    priceFrom: 5200,
     treatmentSlugs: ["renewal-rejuvenation-therapy", "line-relax"],
     image: "/images/packages/the-lume-renewal.jpg",
   },
@@ -36,15 +35,12 @@ export const packages: Package[] = [
     slug: "the-lume-contour",
     name: { en: "The LUMÉ Contour", ar: "برنامج ⁦LUMÉ⁩ كونتور" },
     description: {
-      en: "A body-contouring program focused on definition, refining the silhouette you already have.",
-      ar: "برنامج نحت جسم يركّز على تحديد القوام، لإبراز جمال قوامك الحالي.",
+      en: "For definition where exercise has stopped making a difference, refining the shape you already have.",
+      ar: "لتحديد القوام حيث لم تعد التمارين تُحدث فرقاً، مع الحفاظ على شكل جسمك.",
     },
-    includes: [
-      { en: "Personalized consultation", ar: "استشارة مخصصة" },
-      { en: "5-session contouring arc", ar: "رحلة نحت من 5 جلسات" },
-      { en: "Aftercare program", ar: "برنامج عناية لاحقة" },
-    ],
+    sessions: 5,
+    priceFrom: 8200,
     treatmentSlugs: ["contour-sculpt"],
-    image: "/images/packages/the-lume-contour.jpg",
+    image: "/images/packages/the-lume-contour-form.jpg",
   },
 ];

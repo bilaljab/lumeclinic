@@ -1,104 +1,52 @@
 import Image from "next/image";
 import { getTranslations } from "next-intl/server";
 import { Button } from "@/components/ui/Button";
-import { BLUR_DATA_URL } from "@/lib/blurPlaceholder";
+import { Container } from "@/components/ui/Container";
+import { HeroVideo } from "./HeroVideo";
 import { siteConfig } from "@/config/site";
-import { HeroEntrance } from "./HeroEntrance";
-import { HeroImageReveal } from "./HeroImageReveal";
+import { cn } from "@/lib/cn";
 import type { LocalizedText } from "@/data/types";
 
-function arrowChain(text: string) {
-  return text.replace(/\.\s*/g, " → ").replace(/→\s*$/, "").trim();
-}
-
 /**
- * Curiosity → awe (LUME_CREATIVE_DIRECTION.md feeling-curve, beat 1). GSAP
- * (HeroEntrance/HeroImageReveal) now owns the one-time load-in choreography
- * for the text column and image frame; ScrollCraft keeps the two inner
- * parallax planes (`data-sc-parallax`) it already drives on scroll — the
- * split keeps both engines from writing to the same element's transform.
+ * One full screen: a bright, slow film of light crossing a face, with the
+ * headline set in ink on its empty side. The film dissolves into the page
+ * instead of sitting in a box, and mirrors under RTL so the Arabic headline
+ * gets the same clear space. The still is the film's first frame: LCP element,
+ * poster, and the reduced-motion version all in one.
  */
 export async function Hero({ lang }: { lang: keyof LocalizedText }) {
   const t = await getTranslations({ locale: lang, namespace: "cta" });
+  const media = "h-full w-full object-cover object-[46%_40%] wide:object-[0%_40%]";
 
   return (
-    <section
-      id="hero"
-      data-sc-act="flow"
-      className="relative grain flex min-h-[64svh] flex-col justify-between overflow-hidden bg-ground-deep px-page-x-sm py-8 text-canvas sm:min-h-[78svh] md:px-page-x md:py-12"
-    >
-      <HeroImageReveal>
-        <div className="absolute inset-0" data-sc-parallax="-0.6">
-          {/* Always rendered: the LCP paint target, and the permanent
-              reduced-motion fallback the video is hidden in favor of. */}
-          <Image
-            src="/images/hero/hero-main-v3.jpg"
-            alt=""
-            fill
-            priority
-            sizes="100vw"
-            placeholder="blur"
-            blurDataURL={BLUR_DATA_URL}
-            className="object-cover"
-            style={{ objectPosition: "50% 17%" }}
-          />
-          <video
-            aria-hidden
-            autoPlay
-            muted
-            loop
-            playsInline
-            preload="metadata"
-            poster="/images/hero/hero-main-v3.jpg"
-            className="absolute inset-0 hidden h-full w-full object-cover motion-safe:block"
-            style={{ objectPosition: "50% 17%" }}
-          >
-            <source src="/videos/hero-loop.mp4" type="video/mp4" />
-          </video>
+    <section id="hero" className="relative isolate -mt-[var(--nav-h)] flex min-h-svh flex-col justify-end overflow-hidden">
+      <div className="absolute inset-x-0 top-0 -z-10 h-[68svh] [@media(max-height:700px)]:h-[52svh] wide:start-auto wide:end-0 wide:h-full! wide:w-[84%]">
+        <div className="mirror-rtl dissolve relative h-full w-full">
+          <Image src={siteConfig.heroMedia.poster} alt="" fill preload fetchPriority="high" sizes="100vw" className={media} />
+          <HeroVideo src={siteConfig.heroMedia.film} className={cn("absolute inset-0", media)} />
         </div>
-        {/* A flat 80%-opacity tint here previously crushed the photo underneath to
-            near-solid dark gray — a scrim only where the text actually sits
-            (bottom, where the headline/CTAs live) instead, so the photograph
-            reads as an intentional premium image rather than disappearing. */}
-        <div
-          className="absolute inset-0 bg-gradient-to-t from-ground-deep/85 via-ground-deep/30 to-ground-deep/5"
-          data-sc-parallax="-0.3"
-        />
-      </HeroImageReveal>
+      </div>
 
-      <HeroEntrance>
-        <p data-hero-eyebrow className="relative z-10 text-label uppercase tracking-label text-canvas/70">
-          {arrowChain(siteConfig.positioning[lang])}
+      <Container className="w-full pt-[calc(var(--nav-h)+1rem)] pb-28 short:pt-[var(--nav-h)] short:pb-20 lg:pb-16">
+        <h1 className="font-display text-display-xl uppercase">
+          {siteConfig.heroHeadline[lang].map((line, i) => (
+            <span key={line} className="focus-in block" style={{ "--i": i } as React.CSSProperties}>
+              {line}
+            </span>
+          ))}
+        </h1>
+        <p className="focus-in mt-5 max-w-md text-body text-ink/85 sm:text-body-l short:mt-1 short:max-w-xs short:text-body lg:mt-6" style={{ "--i": 2 } as React.CSSProperties}>
+          {siteConfig.heroLede[lang]}
         </p>
-
-        <div className="relative z-10 max-w-4xl">
-          {lang === "ar" ? (
-            <h1 className="font-display text-display-xl uppercase">
-              <span data-hero-line className="block">
-                {siteConfig.tagline.ar}
-              </span>
-            </h1>
-          ) : (
-            <h1 className="font-display text-display-xl uppercase">
-              <span data-hero-line className="block">
-                Your Skin.
-              </span>
-              <span data-hero-line className="block">
-                Reimagined.
-              </span>
-            </h1>
-          )}
-
-          <div data-hero-cta className="mt-10 flex flex-wrap gap-4">
-            <Button href="/#booking-form" variant="primary">
-              {t("bookConsultation")}
-            </Button>
-            <Button href="/#treatments" variant="outline-light">
-              {t("exploreTreatments")}
-            </Button>
-          </div>
+        <div className="focus-in mt-6 flex flex-wrap gap-3 short:mt-2 lg:mt-8" style={{ "--i": 3 } as React.CSSProperties}>
+          <Button href="#booking-form" variant="primary">
+            {t("bookConsultation")}
+          </Button>
+          <Button href="#treatments" variant="secondary">
+            {t("exploreTreatments")}
+          </Button>
         </div>
-      </HeroEntrance>
+      </Container>
     </section>
   );
 }

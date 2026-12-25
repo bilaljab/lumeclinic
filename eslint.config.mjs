@@ -12,9 +12,6 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
-    // Vendored ScrollCraft engine (Phase 05) — copied verbatim from the
-    // scrollcraft skill, never hand-edited, not project source.
-    "public/scrollcraft.js",
   ]),
 ]);
 

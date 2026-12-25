@@ -1,15 +1,24 @@
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { useGSAP } from "@gsap/react";
 
 /**
- * Central GSAP registration only — never add feature timelines here.
- * Hero's entrance lives in hero/HeroEntrance.tsx; gallery transitions live in
- * spatial/SpatialShowcase.tsx. This file exists so registration happens
- * exactly once, client-side only (GSAP/ScrollTrigger must never run at SSR).
+ * Central GSAP registration only, loaded on demand by useScrollScene. Feature timelines live with the section that
+ * owns them (sections/NarrativeStage, sections/JourneyLine, results/PeakLight).
+ * Pinning is plain CSS `position: sticky`; ScrollTrigger only reads progress.
  */
 if (typeof window !== "undefined") {
-  gsap.registerPlugin(ScrollTrigger, useGSAP);
+  gsap.registerPlugin(ScrollTrigger);
+
+  // ScrollTrigger re-measures on window resize but not when content above a
+  // trigger grows (the treatment index opening a row, a booking step change).
+  let timer = 0;
+  let height = 0;
+  new ResizeObserver(([entry]) => {
+    if (entry.contentRect.height === height) return;
+    height = entry.contentRect.height;
+    window.clearTimeout(timer);
+    timer = window.setTimeout(() => ScrollTrigger.refresh(), 150);
+  }).observe(document.body);
 }
 
-export { gsap, ScrollTrigger, useGSAP };
+export { gsap, ScrollTrigger };

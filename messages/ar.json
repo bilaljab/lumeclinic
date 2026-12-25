@@ -3,7 +3,7 @@
     "treatments": "العلاجات",
     "doctors": "الأطباء",
     "results": "النتائج",
-    "packages": "الباقات",
+    "packages": "البرامج",
     "bookConsultation": "احجزي استشارة",
     "menu": "القائمة",
     "closeMenu": "إغلاق القائمة",
@@ -16,79 +16,77 @@
     "bookTreatment": "احجزي هذا العلاج",
     "exploreTreatments": "استكشفي العلاجات",
     "viewDetails": "اسألي عبر واتساب",
-    "bookWith": "احجزي مع {name}"
-  },
-  "common": {
-    "minutesLabel": "{count} دقيقة",
-    "previous": "السابق",
-    "next": "التالي"
+    "bookWith": "احجزي مع {name}",
+    "whatsappShort": "واتساب"
   },
   "a11y": {
-    "skipToContent": "تخطَّ إلى المحتوى",
+    "skipToContent": "تخطّي إلى المحتوى",
     "dragHandle": "اسحبي للمقارنة بين قبل وبعد",
     "beforeLabel": "قبل",
-    "afterLabel": "بعد"
+    "afterLabel": "بعد",
+    "compareValue": "{percent}٪ قبل، {rest}٪ بعد"
   },
   "explorer": {
-    "heading": "استكشف حسب الاهتمام",
-    "subheading": "أخبرينا بما تريدين العمل عليه، وسنعرض لك العلاجات المناسبة.",
+    "heading": "ما الذي تودّين تغييره؟",
+    "subheading": "اختاري ما يزعجك. كل علاج يوضّح سعره، وكم تدوم نتيجته، ومن لا يناسبها.",
     "allLabel": "الكل",
-    "countLabel": "{count} علاجات",
-    "emptyLabel": "لا توجد علاجات مطابقة بعد، جرّب اهتماماً آخر.",
-    "galleryLabel": "معرض العلاجات"
+    "countLabel": "{count, plural, one {علاج واحد} two {علاجان} few {{count} علاجات} many {{count} علاجاً} other {{count} علاج}}",
+    "filterLabel": "تصفية حسب الاهتمام",
+    "minutes": "{count} دقيقة",
+    "durationLabel": "الجلسة",
+    "recoveryLabel": "التعافي",
+    "priceLabel": "سعر الجلسة",
+    "courseLabel": "المعتاد",
+    "lastsLabel": "تدوم النتيجة",
+    "notSuitableLabel": "لا يناسب في حالات"
   },
   "results": {
-    "heading": "نتائج تُعرض بصدق",
-    "subheading": "رحلات علاجية حقيقية بمدد زمنية حقيقية، اسحب للمقارنة.",
-    "dragHint": "اسحبي للمقارنة",
-    "sessionsLabel": "الجلسات",
-    "timeframeLabel": "المدة",
-    "treatmentLabel": "العلاج",
-    "doctorLabel": "الطبيب",
-    "peakHeading": "شاهدي التغيّر"
+    "heading": "قارني بنفسك",
+    "peakHeading": "شاهدي التغيّر",
+    "subheading": "اسحبي فوق الصورة لتري المنطقة التي يعالجها.",
+    "peakCaption": "{treatment}: {caption}",
+    "sessionNumber": "الجلسة {n}",
+    "afterTime": "بعد {time}",
+    "simulated": "صورة محاكاة لعيادة افتراضية، وليست نتيجة حقيقية.",
+    "caption": "{sessions, plural, one {جلسة واحدة} two {جلستان} few {{sessions} جلسات} many {{sessions} جلسة} other {{sessions} جلسة}} خلال {time}، مع {doctor}."
   },
   "doctors": {
-    "eyebrow": "الأطباء",
     "heading": "مدربون على الإصغاء أولاً",
-    "experienceLabel": "{years} سنة خبرة",
-    "languagesLabel": "اللغات",
-    "expertiseLabel": "مجالات التركيز",
-    "galleryLabel": "معرض الأطباء"
+    "experienceLabel": "{years, plural, one {سنة خبرة} two {سنتا خبرة} few {{years} سنوات خبرة} many {{years} سنة خبرة} other {{years} سنة خبرة}}",
+    "languagesLabel": "اللغات: {list}"
   },
   "journey": {
-    "heading": "رحلة العلاج"
+    "heading": "خمس خطوات، خطة واحدة"
   },
   "packages": {
-    "eyebrow": "البرامج",
-    "heading": "برامج العلاج",
-    "includesLabel": "يشمل",
-    "galleryLabel": "معرض البرامج"
+    "heading": "برامج لمن لا تكفيها زيارة واحدة",
+    "sessionsLabel": "{count, plural, one {جلسة واحدة} two {جلستان} few {{count} جلسات} many {{count} جلسة} other {{count} جلسة}}"
   },
   "trust": {
-    "heading": "بكلماتهم"
+    "heading": "كما يروينها",
+    "attribution": "{name}، {age} عاماً، بعد {treatment}",
+    "attributionShort": "{name}، {age} عاماً"
   },
   "footer": {
-    "navHeading": "استكشف",
-    "contactHeading": "تواصل",
-    "followHeading": "تابعنا",
-    "rights": "جميع الحقوق محفوظة."
+    "contactHeading": "للتواصل",
+    "followHeading": "تابعينا",
+    "rights": "جميع الحقوق محفوظة.",
+    "hoursHeading": "ساعات العمل"
   },
   "booking": {
     "heading": "احجزي استشارتك",
-    "subheading": "نموذج من خمس دقائق، سنؤكد الموعد عبر الهاتف أو واتساب.",
-    "stepIndicator": "الخطوة {current} من {total}",
-    "prefilledNotice": "مُعبّأ مسبقاً من اختيارك — {item}",
-    "stepPackage": "الباقة",
+    "subheading": "أربع خطوات قصيرة، ونؤكد الموعد عبر الهاتف أو واتساب.",
+    "stepIndicator": "الخطوة {current} من {total}: {name}",
+    "stepPackage": "البرنامج",
     "stepTreatment": "العلاج",
     "stepDoctor": "الطبيب",
     "stepDate": "التاريخ",
     "stepDetails": "بياناتك",
-    "stepConfirm": "التأكيد",
     "fieldTreatment": "ما العلاج الذي يهمك؟",
-    "notSure": "لست متأكدة بعد — استشارة عامة",
-    "fieldDoctor": "الطبيب المفضل",
-    "noPreference": "لا تفضيل",
-    "fieldDate": "التاريخ المفضل",
+    "notSure": "لست متأكدة بعد، أحتاج إلى مشورة",
+    "fieldDoctor": "مع من تودّين الاستشارة؟",
+    "noPreference": "أي طبيب متاح",
+    "fieldDate": "أي يوم يناسبك؟",
     "fieldName": "الاسم الكامل",
     "fieldPhone": "رقم الهاتف",
     "fieldEmail": "البريد الإلكتروني (اختياري)",
@@ -97,12 +95,29 @@
     "next": "متابعة",
     "submit": "أرسلي طلب الاستشارة",
     "confirmTitle": "تم استلام طلبك.",
-    "confirmBody": "سنؤكد استشارتك عبر الهاتف أو واتساب خلال يوم عمل واحد. هذا نموذج حجز تجريبي، ولم يُحجز أي موعد فعلي.",
-    "summaryHeading": "طلبك",
+    "confirmBody": "هذا نموذج تجريبي، لم يُرسل شيء ولم يُحجز أي موعد. في الموقع الفعلي تؤكد العيادة الموعد عبر الهاتف أو واتساب.",
     "newRequest": "بدء طلب آخر",
-    "errorRequired": "مطلوب",
-    "errorPhone": "أدخلي رقم هاتف صحيح",
-    "errorEmail": "أدخلي بريداً إلكترونياً صحيحاً",
-    "errorDate": "اختاري تاريخاً"
+    "errorRequired": "أدخلي اسمك",
+    "errorPhone": "أدخلي رقماً يمكننا الاتصال به، مثل ⁦+966 50 123 4567⁩",
+    "errorEmail": "تحققي من البريد الإلكتروني أو اتركيه فارغاً",
+    "errorDate": "اختاري يوماً خلال {days} يوماً من اليوم",
+    "otherDate": "أو اختاري تاريخاً آخر",
+    "fieldDetails": "كيف نتواصل معك؟",
+    "chosenSoFar": "طلبك حتى الآن: {list}.",
+    "consultationNote": "{minutes} دقيقة مع الطبيب مقابل {fee} ريالاً، تُخصم من أول علاج.",
+    "doctorMatch": "ضمن نطاق التخصص",
+    "fieldTime": "الوقت المفضّل",
+    "time": {
+      "any": "أي وقت",
+      "morning": "صباحاً",
+      "afternoon": "بعد الظهر",
+      "evening": "مساءً"
+    }
+  },
+  "price": {
+    "from": "من {amount} ريال"
+  },
+  "faq": {
+    "heading": "قبل أن تحجزي"
   }
 }

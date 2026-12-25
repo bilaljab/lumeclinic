@@ -3,7 +3,7 @@
     "treatments": "Treatments",
     "doctors": "Doctors",
     "results": "Results",
-    "packages": "Packages",
+    "packages": "Programs",
     "bookConsultation": "Book Consultation",
     "menu": "Menu",
     "closeMenu": "Close menu",
@@ -16,79 +16,77 @@
     "bookTreatment": "Book This Treatment",
     "exploreTreatments": "Explore Treatments",
     "viewDetails": "Ask on WhatsApp",
-    "bookWith": "Book with {name}"
-  },
-  "common": {
-    "minutesLabel": "{count} min",
-    "previous": "Previous",
-    "next": "Next"
+    "bookWith": "Book with {name}",
+    "whatsappShort": "WhatsApp"
   },
   "a11y": {
     "skipToContent": "Skip to content",
     "dragHandle": "Drag to compare before and after",
     "beforeLabel": "Before",
-    "afterLabel": "After"
+    "afterLabel": "After",
+    "compareValue": "{percent}% before, {rest}% after"
   },
   "explorer": {
-    "heading": "Explore by Concern",
-    "subheading": "Tell us what you want to work on — we'll surface the right treatments.",
+    "heading": "What would you like to change?",
+    "subheading": "Pick what bothers you. Each treatment tells you the price, how long it lasts and who shouldn't have it.",
     "allLabel": "All",
-    "countLabel": "{count} treatments",
-    "emptyLabel": "No treatments match yet — try another concern.",
-    "galleryLabel": "Treatment gallery"
+    "countLabel": "{count, plural, one {{count} treatment} other {{count} treatments}}",
+    "filterLabel": "Filter by concern",
+    "minutes": "{count} min",
+    "durationLabel": "Session",
+    "recoveryLabel": "Recovery",
+    "priceLabel": "Price per session",
+    "courseLabel": "Usually takes",
+    "lastsLabel": "Lasts",
+    "notSuitableLabel": "Not suitable with"
   },
   "results": {
-    "heading": "Results, Shown Honestly",
-    "subheading": "Real treatment arcs, real timeframes — drag to compare.",
-    "dragHint": "Drag to compare",
-    "sessionsLabel": "Sessions",
-    "timeframeLabel": "Timeframe",
-    "treatmentLabel": "Treatment",
-    "doctorLabel": "Doctor",
-    "peakHeading": "See It Change"
+    "heading": "Compare for yourself",
+    "peakHeading": "See it change",
+    "subheading": "Drag across the picture to see the area this treatment works on.",
+    "peakCaption": "{treatment}: {caption}",
+    "sessionNumber": "Session {n}",
+    "afterTime": "After {time}",
+    "simulated": "Simulated image for a fictional clinic. Not a patient result.",
+    "caption": "{sessions, plural, one {{sessions} session} other {{sessions} sessions}} over {time}, with {doctor}."
   },
   "doctors": {
-    "eyebrow": "Doctors",
-    "heading": "Trained to Listen First",
-    "experienceLabel": "{years} Years Experience",
-    "languagesLabel": "Languages",
-    "expertiseLabel": "Focus Areas",
-    "galleryLabel": "Doctor showcase"
+    "heading": "Trained to listen first",
+    "experienceLabel": "{years, plural, one {{years} year} other {{years} years}} in practice",
+    "languagesLabel": "Speaks {list}"
   },
   "journey": {
-    "heading": "The Treatment Journey"
+    "heading": "Five steps, one plan"
   },
   "packages": {
-    "eyebrow": "Programs",
-    "heading": "Treatment Programs",
-    "includesLabel": "Includes",
-    "galleryLabel": "Programs gallery"
+    "heading": "Programs, for when one visit isn't the answer",
+    "sessionsLabel": "{count, plural, one {{count} session} other {{count} sessions}}"
   },
   "trust": {
-    "heading": "In Their Words"
+    "heading": "In their words",
+    "attribution": "{name}, {age}, after {treatment}",
+    "attributionShort": "{name}, {age}"
   },
   "footer": {
-    "navHeading": "Explore",
     "contactHeading": "Contact",
     "followHeading": "Follow",
-    "rights": "All rights reserved."
+    "rights": "All rights reserved.",
+    "hoursHeading": "Opening hours"
   },
   "booking": {
-    "heading": "Book Your Consultation",
-    "subheading": "A five-minute form — we'll confirm by phone or WhatsApp.",
-    "stepIndicator": "Step {current} of {total}",
-    "prefilledNotice": "Pre-filled from your selection — {item}",
-    "stepPackage": "Package",
+    "heading": "Book your consultation",
+    "subheading": "Four short steps. We confirm by phone or WhatsApp.",
+    "stepIndicator": "Step {current} of {total}: {name}",
+    "stepPackage": "Program",
     "stepTreatment": "Treatment",
     "stepDoctor": "Doctor",
     "stepDate": "Date",
-    "stepDetails": "Your Details",
-    "stepConfirm": "Confirm",
+    "stepDetails": "Details",
     "fieldTreatment": "Which treatment interests you?",
-    "notSure": "Not sure yet — general consultation",
-    "fieldDoctor": "Preferred doctor",
+    "notSure": "Not sure yet, I'd like advice",
+    "fieldDoctor": "Who would you like to see?",
     "noPreference": "No preference",
-    "fieldDate": "Preferred date",
+    "fieldDate": "Which day suits you?",
     "fieldName": "Full name",
     "fieldPhone": "Phone number",
     "fieldEmail": "Email (optional)",
@@ -97,12 +95,29 @@
     "next": "Continue",
     "submit": "Request Consultation",
     "confirmTitle": "Request received.",
-    "confirmBody": "We'll confirm your consultation by phone or WhatsApp within one business day. This is a demo booking flow — no appointment has actually been scheduled.",
-    "summaryHeading": "Your request",
+    "confirmBody": "This is a demo, so nothing was sent and no appointment was booked. On a live site, the clinic would confirm by phone or WhatsApp.",
     "newRequest": "Start Another Request",
-    "errorRequired": "Required",
-    "errorPhone": "Enter a valid phone number",
-    "errorEmail": "Enter a valid email",
-    "errorDate": "Choose a date"
+    "errorRequired": "Enter your name",
+    "errorPhone": "Enter a phone number we can call, for example +966 50 123 4567",
+    "errorEmail": "Check the email address, or leave it empty",
+    "errorDate": "Choose a day within the next {days} days",
+    "otherDate": "Or pick another date",
+    "fieldDetails": "How do we reach you?",
+    "chosenSoFar": "Your request so far: {list}.",
+    "consultationNote": "{minutes} minutes with the doctor, SAR {fee}, taken off your first treatment.",
+    "doctorMatch": "Performs this treatment",
+    "fieldTime": "Preferred time",
+    "time": {
+      "any": "Any time",
+      "morning": "Morning",
+      "afternoon": "Afternoon",
+      "evening": "Evening"
+    }
+  },
+  "price": {
+    "from": "From SAR {amount}"
+  },
+  "faq": {
+    "heading": "Before you book"
   }
 }

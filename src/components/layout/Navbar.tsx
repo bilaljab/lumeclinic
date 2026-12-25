@@ -3,68 +3,71 @@
 import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
-import { routing } from "@/i18n/routing";
+import { routing, type AppLocale } from "@/i18n/routing";
 import { siteConfig } from "@/config/site";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/cn";
+import { buildWhatsAppLink } from "@/lib/whatsapp";
 import { MobileMenuTrigger } from "./MobileMenuTrigger";
 
 const anchors = [
-  { href: "/#treatments", key: "treatments" as const },
-  { href: "/#doctors", key: "doctors" as const },
-  { href: "/#results", key: "results" as const },
-  { href: "/#packages", key: "packages" as const },
+  { href: "#treatments", key: "treatments" as const },
+  { href: "#results", key: "results" as const },
+  { href: "#doctors", key: "doctors" as const },
+  { href: "#packages", key: "packages" as const },
 ];
+
+const navLink = "py-2 text-label uppercase tracking-caps transition-colors duration-200 hover:text-accent";
 
 export function Navbar() {
   const t = useTranslations("nav");
+  const cta = useTranslations("cta");
   const pathname = usePathname();
-  const locale = useLocale();
+  const locale = useLocale() as AppLocale;
   const otherLocale = routing.locales.find((l) => l !== locale) ?? routing.defaultLocale;
   const [scrolled, setScrolled] = useState(false);
 
-  // Once the hero has scrolled out from under the sticky header, the bar
-  // condenses and its backdrop deepens — one boolean flip off an
-  // IntersectionObserver, not a continuous scroll-position calculation.
+  // Over the hero the bar is part of the photograph; it becomes a solid
+  // surface as soon as content starts passing beneath it.
   useEffect(() => {
-    const hero = document.getElementById("hero");
-    if (!hero) return;
-    const observer = new IntersectionObserver(([entry]) => setScrolled(!entry.isIntersecting), {
-      rootMargin: "-72px 0px 0px 0px",
-      threshold: 0,
-    });
-    observer.observe(hero);
-    return () => observer.disconnect();
+    const update = () => setScrolled(window.scrollY > 24);
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    return () => window.removeEventListener("scroll", update);
   }, []);
 
   return (
     <header
-      data-scrolled={scrolled}
-      className="sticky top-0 z-40 border-b border-border bg-canvas/95 backdrop-blur-sm transition-[background-color,box-shadow] duration-300 ease-editorial data-[scrolled=true]:bg-canvas/98 data-[scrolled=true]:shadow-[0_12px_28px_-24px_rgba(32,27,24,0.35)]"
+      className={cn(
+        "sticky top-0 z-40 h-[var(--nav-h)] border-b transition-colors duration-300 ease-editorial",
+        scrolled ? "border-border bg-canvas" : "border-transparent",
+      )}
     >
-      <div
-        className={cn(
-          "relative mx-auto flex max-w-contained items-center justify-between px-page-x-sm transition-[padding] duration-300 ease-editorial md:px-page-x",
-          scrolled ? "py-3" : "py-4",
-        )}
-      >
-        <Link href="/" className="font-display text-display-m">
+      <div className="mx-auto flex h-full max-w-contained items-center justify-between px-page-x-sm md:px-page-x">
+        <Link href="/" className="wordmark text-[2rem]">
           {siteConfig.logo.wordmark}
         </Link>
 
         <nav className="hidden items-center gap-8 lg:flex">
           {anchors.map((a) => (
-            <Link key={a.key} href={a.href} className="py-1 text-label uppercase">
+            <a key={a.key} href={a.href} className={navLink}>
               {t(a.key)}
-            </Link>
+            </a>
           ))}
         </nav>
 
-        <div className="hidden items-center gap-6 lg:flex">
-          <Link href={pathname} locale={otherLocale} className="py-1 text-label uppercase">
+        <div className="hidden items-center gap-3 lg:flex">
+          {/* pale backing: on short, wide screens this link lands on the model's hair */}
+          <Link
+            href={pathname}
+            locale={otherLocale}
+            lang={otherLocale}
+            hrefLang={otherLocale}
+            className={cn(navLink, "rounded-sm bg-canvas/75 px-3")}
+          >
             {t("switchLanguage")}
           </Link>
-          <Button href="/#booking-form" variant="primary">
+          <Button href="#booking-form" variant="primary">
             {t("bookConsultation")}
           </Button>
         </div>
@@ -72,15 +75,18 @@ export function Navbar() {
         <MobileMenuTrigger label={t("menu")} closeLabel={t("closeMenu")}>
           <div className="flex flex-col gap-6">
             {anchors.map((a) => (
-              <Link key={a.key} href={a.href} className="py-1 text-label uppercase">
+              <a key={a.key} href={a.href} className="font-display text-display-m">
                 {t(a.key)}
-              </Link>
+              </a>
             ))}
-            <Link href={pathname} locale={otherLocale} className="py-1 text-label uppercase">
+            <Link href={pathname} locale={otherLocale} lang={otherLocale} hrefLang={otherLocale} className={navLink}>
               {t("switchLanguage")}
             </Link>
-            <Button href="/#booking-form" variant="primary">
+            <Button href="#booking-form" variant="primary">
               {t("bookConsultation")}
+            </Button>
+            <Button href={buildWhatsAppLink(locale)} external variant="whatsapp">
+              {cta("whatsapp")}
             </Button>
           </div>
         </MobileMenuTrigger>

@@ -1,4 +1,4 @@
-import { Fraunces, IBM_Plex_Sans_Arabic, Noto_Kufi_Arabic } from "next/font/google";
+import { Fraunces, IBM_Plex_Sans_Arabic, Markazi_Text } from "next/font/google";
 import localFont from "next/font/local";
 
 export const fraunces = Fraunces({
@@ -14,23 +14,27 @@ export const generalSans = localFont({
   src: [
     { path: "../fonts/general-sans/GeneralSans-Regular.woff2", weight: "400", style: "normal" },
     { path: "../fonts/general-sans/GeneralSans-Medium.woff2", weight: "500", style: "normal" },
-    { path: "../fonts/general-sans/GeneralSans-Semibold.woff2", weight: "600", style: "normal" },
-    { path: "../fonts/general-sans/GeneralSans-Bold.woff2", weight: "700", style: "normal" },
   ],
 });
 
-export const notoKufiArabic = Noto_Kufi_Arabic({
-  subsets: ["arabic"],
-  weight: ["500", "700"],
-  variable: "--font-noto-kufi-arabic",
+/** The Arabic display face: an editorial Naskh whose thick and thin strokes answer Fraunces.
+    Its own Latin is loaded too, so prices and the brand name match the Arabic around them. */
+export const markaziText = Markazi_Text({
+  subsets: ["arabic", "latin"],
+  weight: ["500"],
+  variable: "--font-markazi-text",
   display: "swap",
+  preload: false, // see ibmPlexSansArabic
 });
 
 export const ibmPlexSansArabic = IBM_Plex_Sans_Arabic({
   subsets: ["arabic"],
-  weight: ["400", "500", "600", "700"],
+  weight: ["400", "500"],
   variable: "--font-ibm-plex-sans-arabic",
   display: "swap",
+  // next/font preloads per layout, not per locale: preloading would make every
+  // English visitor download the Arabic faces before the hero image
+  preload: false,
 });
 
-export const fontVariables = `${fraunces.variable} ${generalSans.variable} ${notoKufiArabic.variable} ${ibmPlexSansArabic.variable}`;
+export const fontVariables = `${fraunces.variable} ${generalSans.variable} ${markaziText.variable} ${ibmPlexSansArabic.variable}`;

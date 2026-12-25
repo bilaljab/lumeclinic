@@ -17,6 +17,13 @@ const base =
  */
 export const editorialLinkClasses = base;
 
+/**
+ * Anchors, tel: and mailto: belong to the browser. In particular the router
+ * ignores a link to the hash already in the URL, which would leave every
+ * booking button after the first one dead.
+ */
+export const isPlainHref = (href: string) => /^(#|tel:|mailto:)/.test(href);
+
 type Props = {
   href: string;
   external?: boolean;
@@ -27,9 +34,9 @@ type Props = {
 export function EditorialLink({ href, external, className, children, ...rest }: Props) {
   const classes = cn(base, className);
 
-  if (external) {
+  if (external || isPlainHref(href)) {
     return (
-      <a href={href} target="_blank" rel="noreferrer" className={classes} {...rest}>
+      <a href={href} {...(external && { target: "_blank", rel: "noreferrer" })} className={classes} {...rest}>
         {children}
       </a>
     );

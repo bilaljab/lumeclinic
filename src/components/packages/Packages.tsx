@@ -1,81 +1,68 @@
+import Image from "next/image";
 import { getTranslations } from "next-intl/server";
-import { Eyebrow } from "@/components/ui/Eyebrow";
 import { EditorialLink } from "@/components/ui/Link";
 import { Section } from "@/components/ui/Section";
 import { BookingIntentCta } from "@/components/booking/BookingIntentCta";
-import { ProgramsCarousel } from "@/components/packages/ProgramsCarousel";
 import { buildWhatsAppLink, packageWhatsAppMessage } from "@/lib/whatsapp";
-import { packages } from "@/data/packages";
+import { packages, programsIntro } from "@/data/packages";
+import { formatSar } from "@/lib/formatSar";
 import { treatments } from "@/data/treatments";
 import type { LocalizedText } from "@/data/types";
-import type { SpatialShowcaseItem } from "@/components/spatial/types";
 
-/** PRD §6.9 — programs, not discount cards (conversion.md). Museum-label facts, no pricing/urgency. */
+/** PRD §6.9: programs, not discount cards. Three rows built the same way so they can actually be compared. */
 export async function Packages({ lang }: { lang: keyof LocalizedText }) {
   const t = await getTranslations({ locale: lang, namespace: "packages" });
   const cta = await getTranslations({ locale: lang, namespace: "cta" });
-  const common = await getTranslations({ locale: lang, namespace: "common" });
-
-  const galleryItems: SpatialShowcaseItem[] = packages.map((pkg) => {
-    const includedTreatments = pkg.treatmentSlugs
-      .map((slug) => treatments.find((tr) => tr.slug === slug)?.name[lang])
-      .filter(Boolean);
-
-    return {
-      key: pkg.slug,
-      image: { src: pkg.image, alt: pkg.name[lang] },
-      overlay: (
-        <div className="flex flex-col gap-5">
-          <h3 className="font-display text-display-m">{pkg.name[lang]}</h3>
-          <p className="text-body text-ink/80">{pkg.description[lang]}</p>
-
-          <dl className="mt-2 flex flex-col gap-2 border-t border-border pt-4">
-            <dt className="text-label uppercase tracking-label text-neutral">{t("includesLabel")}</dt>
-            <dd>
-              <ul className="flex flex-col gap-1 text-body">
-                {pkg.includes.map((item) => (
-                  <li key={item.en}>{item[lang]}</li>
-                ))}
-              </ul>
-            </dd>
-          </dl>
-          {includedTreatments.length > 0 ? (
-            <p className="-mt-1 text-label uppercase tracking-label text-neutral">
-              {includedTreatments.join(" · ")}
-            </p>
-          ) : null}
-
-          <div className="mt-2 flex flex-wrap items-center gap-x-6 gap-y-3">
-            <BookingIntentCta
-              intent={{ packageSlug: pkg.slug, treatmentSlug: pkg.treatmentSlugs[0] ?? "" }}
-              variant="primary"
-              aria-label={`${cta("discoverPackage")} — ${pkg.name[lang]}`}
-            >
-              {cta("discoverPackage")}
-            </BookingIntentCta>
-            <EditorialLink href={buildWhatsAppLink(lang, packageWhatsAppMessage(pkg.name))} external>
-              {cta("whatsapp")}
-            </EditorialLink>
-          </div>
-        </div>
-      ),
-    };
-  });
+  const price = await getTranslations({ locale: lang, namespace: "price" });
 
   return (
     <Section id="packages">
-      <Eyebrow>{t("eyebrow")}</Eyebrow>
-      <h2 className="mt-3 font-display text-display-l">{t("heading")}</h2>
+      <h2 className="max-w-3xl font-display text-display-l">{t("heading")}</h2>
+      <p className="mt-5 max-w-xl text-body-l text-ink/80">{programsIntro[lang]}</p>
 
-      <div className="mt-10">
-        <ProgramsCarousel
-          items={galleryItems}
-          labels={{
-            previous: common("previous"),
-            next: common("next"),
-            gallery: t("galleryLabel"),
-          }}
-        />
+      <div className="mt-12 lg:mt-16">
+        {packages.map((pkg) => (
+          <article
+            key={pkg.slug}
+            className="grid gap-x-10 gap-y-8 border-t border-ink/20 py-10 md:grid-cols-2 lg:grid-cols-[4fr_4fr_3fr] lg:py-12"
+          >
+            <div className="relative aspect-[2/1] bg-plate md:row-span-2 md:aspect-auto md:min-h-80 lg:row-span-1">
+              <Image src={pkg.image} alt="" fill sizes="(min-width: 1024px) 36vw, (min-width: 768px) 50vw, 100vw" className="object-cover" />
+            </div>
+            <div>
+              <h3 className="font-display text-display-l">{pkg.name[lang]}</h3>
+              <p className="mt-4 max-w-md text-body-l text-ink/85">{pkg.description[lang]}</p>
+            </div>
+            <div className="flex flex-col items-start">
+              <p className="font-display text-display-m">{price("from", { amount: formatSar(pkg.priceFrom) })}</p>
+              <ul className="mt-3 mb-6 w-full divide-y divide-border text-body">
+                <li className="py-2">{t("sessionsLabel", { count: pkg.sessions })}</li>
+                {treatments
+                  .filter((tr) => pkg.treatmentSlugs.includes(tr.slug))
+                  .map((tr) => (
+                    <li key={tr.slug} className="py-2">
+                      {tr.name[lang]}
+                    </li>
+                  ))}
+              </ul>
+              <div className="mt-auto flex flex-wrap items-center gap-x-6 gap-y-3">
+                <BookingIntentCta
+                  intent={{ packageSlug: pkg.slug, treatmentSlug: pkg.treatmentSlugs[0] ?? "" }}
+                  aria-label={`${cta("discoverPackage")}: ${pkg.name[lang]}`}
+                >
+                  {cta("discoverPackage")}
+                </BookingIntentCta>
+                <EditorialLink
+                  href={buildWhatsAppLink(lang, packageWhatsAppMessage(pkg.name))}
+                  external
+                  aria-label={`${cta("whatsapp")}: ${pkg.name[lang]}`}
+                >
+                  {cta("whatsappShort")}
+                </EditorialLink>
+              </div>
+            </div>
+          </article>
+        ))}
       </div>
     </Section>
   );
