@@ -110,7 +110,7 @@ To re-skin the template for a new clinic, in order:
    - Treatments, doctors, the Glow and Renewal programs and `brand/`: `npm run generate:images` (edit the prompts in `scripts/generate-images.mjs`), then `scripts/grade-stills.py` on the new files. The script's hero, Contour and results prompts write older files that the site no longer uses.
    - Hero film and poster: `scripts/generate-hero-film.py`, from a source clip.
    - Before/after pairs: `scripts/generate-results.py`, from one frame of that clip. These are simulations. A real clinic should replace them with consented patient photographs.
-   - `images/og.jpg` (link preview) and `packages/the-lume-contour-form.jpg` have no script. Replace them directly.
+   - `images/og.jpg` (link preview, 1200x630, carries the clinic's wordmark) and `packages/the-lume-contour-form.jpg` have no script. Replace them directly.
 5. **Arabic voice** — if the new brand wants a different address register (feminine/masculine/neutral imperatives), update `messages/ar.json`'s CTA strings and any imperative copy in `src/data/*.ts` consistently; see the `arabic-design` conventions in `.claude/rules/`.
 
 Components, layout, motion, and interaction patterns (booking flow, WhatsApp deep links, Treatment Explorer filtering, the Before/After scroll-scrub) should not need to change for a re-skin — if a customization forces a component edit, that's a sign brand-specific content leaked into the component and should move to `config`/`data` instead.
