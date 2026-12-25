@@ -2,7 +2,7 @@
 
 ## Current phase
 
-**Phase 12 (full redesign, 2026-12-24), Phase 12b (fixes after an independent review) and Phase 12c (peak scroll performance, both 2026-12-25) are committed on the branch `redesign/phase-12`, approved by the owner on 2026-12-25 and not yet merged to `master`.** Phase 11 was merged to `master` earlier; its WebGL galleries, ScrollCraft engine and carousels are replaced by Phase 12.
+**Phase 12 (full redesign, 2026-12-24), Phase 12b (fixes after an independent review) and Phase 12c (peak scroll performance, both 2026-12-25) were approved by the owner and merged to `master` on 2026-12-25 (branch `redesign/phase-12`).** Phase 11 was merged to `master` earlier; its WebGL galleries, ScrollCraft engine and carousels are replaced by Phase 12.
 
 ## Independent post-build audit (2026-08-24)
 
@@ -432,4 +432,4 @@ Most refer to sections or an engine that no longer exist. Reduced motion has sin
 
 ## Next phase
 
-**Phase 13: merge, then field checks.** (1) Merge `redesign/phase-12` into `master` once the owner says so. (2) Set `NEXT_PUBLIC_SITE_URL` and deploy a preview. (3) Check it on a real iPhone and Android phone, Safari, Firefox and one screen reader. (4) Bring in photography of more people and of a clinic interior. (5) Reduce startup JavaScript if field LCP or INP misses the "good" range. Replacing the simulated before/after pairs with consented patient photographs belongs to a real client adaptation.
+**Phase 13: field checks.** (1) Done: `redesign/phase-12` is merged to `master`. (2) Set `NEXT_PUBLIC_SITE_URL` and deploy a preview. (3) Check it on a real iPhone and Android phone, Safari, Firefox and one screen reader. (4) Bring in photography of more people and of a clinic interior. (5) Reduce startup JavaScript if field LCP or INP misses the "good" range. Replacing the simulated before/after pairs with consented patient photographs belongs to a real client adaptation.
