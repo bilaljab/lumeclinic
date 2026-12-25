@@ -2,10 +2,11 @@
 
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/Button";
-import { useBookingIntent, type BookingIntent } from "./BookingIntentContext";
+import { useBookingIntent } from "./BookingIntentContext";
+import type { BookingIntent } from "./schema";
 
 type Props = {
-  intent: Partial<BookingIntent>;
+  intent: BookingIntent;
   children: ReactNode;
   variant?: "primary" | "secondary" | "whatsapp" | "outline-light";
   className?: string;
@@ -21,7 +22,7 @@ type Props = {
 export function BookingIntentCta({ intent, children, ...props }: Props) {
   const { setIntent } = useBookingIntent();
   return (
-    <Button href="/#booking-form" onClick={() => setIntent(intent)} {...props}>
+    <Button href="#booking-form" onClick={() => setIntent(intent)} {...props}>
       {children}
     </Button>
   );

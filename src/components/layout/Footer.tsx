@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
@@ -9,7 +8,6 @@ import { EditorialLink, editorialLinkClasses } from "@/components/ui/Link";
 import { cn } from "@/lib/cn";
 import { siteConfig } from "@/config/site";
 import { buildWhatsAppLink } from "@/lib/whatsapp";
-import { BLUR_DATA_URL } from "@/lib/blurPlaceholder";
 import type { LocalizedText } from "@/data/types";
 
 /**
@@ -18,7 +16,7 @@ import type { LocalizedText } from "@/data/types";
  * an Impeccable critique pass: a repeated nav-links column (this is a
  * one-page site — those same four anchors already live in the navbar, so a
  * second copy is pure sitemap-template filler, not a new affordance) and a
- * second "Ready to Reimagine Your Skin?" CTA banner (FinalCta.tsx already
+ * second "Ready to Reimagine Your Skin?" CTA banner (BookingSection.tsx already
  * owns that beat per PRD §6.11 — repeating its exact headline in a flatter
  * register undercuts it instead of closing the page strongly). The booking
  * nudge that conversion.md still requires here lives inline in the brand
@@ -34,45 +32,26 @@ export function Footer() {
 
   return (
     <footer className="border-t border-border bg-canvas">
-      {/* Cinematic closing beat: a contained visual moment fading into the
-          footer's own canvas background. `data-sc-act="flow"` is what
-          actually activates the parallax/reveal devices below — ScrollCraft
-          only scans an element's `data-sc-*` children when the element
-          itself carries `data-sc-act` (see public/scrollcraft.js's act
-          collection pass), so the parallax this band already authored was
-          silently inert without it. */}
-      <div className="relative h-[34vh] w-full overflow-hidden md:h-[44vh]" data-sc-act="flow">
-        <div className="absolute inset-0" data-sc-reveal="up">
-          <Image
-            src="/images/brand/footer-closing.jpg"
-            alt=""
-            fill
-            sizes="100vw"
-            placeholder="blur"
-            blurDataURL={BLUR_DATA_URL}
-            className="object-cover"
-            data-sc-parallax="-0.25"
-          />
-        </div>
-        <div className="absolute inset-0 bg-gradient-to-b from-ground-deep/25 via-ground-deep/10 to-canvas" />
-      </div>
-
       <Container
-        className="grid gap-12 py-16 md:grid-cols-[1.4fr_1fr_1fr]"
-        data-sc-in
-        data-sc-stagger="60"
+        className="grid gap-12 py-16 md:py-20 md:grid-cols-[1.4fr_1fr_1fr]"
       >
         <div className="flex flex-col gap-4">
-          <p className="font-display text-display-l">{siteConfig.brandName}</p>
+          <p className="wordmark text-display-l">{siteConfig.brandName}</p>
           <p className="max-w-xs text-body text-ink/80">{siteConfig.tagline[locale]}</p>
-          <EditorialLink href="/#booking-form" className="mt-2 w-fit">
+          <EditorialLink href="#booking-form" className="mt-2 w-fit">
             {cta("bookConsultation")}
           </EditorialLink>
         </div>
 
         <div className="flex flex-col gap-3">
-          <p className="text-label uppercase tracking-label text-neutral">{footer("contactHeading")}</p>
+          <h2 className="text-label text-neutral">{footer("contactHeading")}</h2>
           <p className="text-body text-ink/80">{siteConfig.location.addressLine[locale]}</p>
+          <div className="text-body text-ink/80">
+            <h3 className="sr-only">{footer("hoursHeading")}</h3>
+            {siteConfig.location.hours[locale].map((line) => (
+              <p key={line}>{line}</p>
+            ))}
+          </div>
           <EditorialLink href={siteConfig.contact.phoneHref}>
             {/* Arabic bidi: an unisolated Latin/numeral run inside RTL text
                 gets its space-separated groups reordered by the bidi
@@ -88,7 +67,7 @@ export function Footer() {
         </div>
 
         <div className="flex flex-col gap-3">
-          <p className="text-label uppercase tracking-label text-neutral">{footer("followHeading")}</p>
+          <h2 className="text-label text-neutral">{footer("followHeading")}</h2>
           <EditorialLink href={siteConfig.social.instagram} external>
             Instagram
           </EditorialLink>
@@ -98,15 +77,17 @@ export function Footer() {
         </div>
       </Container>
 
-      <Container className="flex flex-col gap-3 border-t border-border py-6 text-label text-neutral md:flex-row md:items-center md:justify-between">
-        <p>
-          © {new Date().getFullYear()} {siteConfig.brandName} — {footer("rights")}
-        </p>
-        <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-          <p>{siteConfig.fictionalContentDisclaimer[locale]}</p>
-          <Link href={pathname} locale={otherLocale} className={cn(editorialLinkClasses, "shrink-0")}>
-            {nav("switchLanguage")}
-          </Link>
+      <Container>
+        <div className="flex flex-col gap-3 border-t border-border pt-6 pb-28 text-label text-neutral md:flex-row md:items-center md:justify-between lg:pb-6">
+          <p>
+            © {new Date().getFullYear()} <bdi>{siteConfig.brandName}</bdi>. {footer("rights")}
+          </p>
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+            <p>{siteConfig.fictionalContentDisclaimer[locale]}</p>
+            <Link href={pathname} locale={otherLocale} lang={otherLocale} hrefLang={otherLocale} className={cn(editorialLinkClasses, "shrink-0")}>
+              {nav("switchLanguage")}
+            </Link>
+          </div>
         </div>
       </Container>
     </footer>

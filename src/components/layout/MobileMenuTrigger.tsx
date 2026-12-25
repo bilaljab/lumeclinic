@@ -32,11 +32,8 @@ export function MobileMenuTrigger({
   const panelRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
 
-  // The overlay is portaled to <body> (see below) — the navbar's own
-  // backdrop-blur-sm establishes a CSS containing block for any
-  // position:fixed descendant, which silently repositions "fixed" elements
-  // relative to the (short) header box instead of the viewport. Portaling
-  // out from under it is the standard fix, not a size/z-index tweak.
+  // Portaled to <body> so no filter or transform on the header can become the
+  // containing block for these position:fixed layers.
   const mounted = useSyncExternalStore(subscribe, getMountedSnapshot, getServerSnapshot);
 
   useEffect(() => {
@@ -80,7 +77,7 @@ export function MobileMenuTrigger({
         aria-hidden="true"
         onClick={() => setOpen(false)}
         className={cn(
-          "fixed inset-0 z-40 bg-ink/60 backdrop-blur-sm transition-opacity duration-300 ease-editorial",
+          "fixed inset-0 z-40 bg-ink/60 transition-opacity duration-300 ease-editorial",
           open ? "opacity-100" : "pointer-events-none opacity-0",
         )}
       />
@@ -100,8 +97,16 @@ export function MobileMenuTrigger({
         onClick={(e) => {
           if ((e.target as HTMLElement).closest("a, button")) setOpen(false);
         }}
-        className="mobile-nav-panel fixed inset-y-0 end-0 z-40 flex w-[min(84vw,360px)] flex-col gap-6 border-s border-border bg-canvas px-page-x-sm py-24 shadow-[0_0_48px_rgba(0,0,0,0.18)] transition-transform duration-300 ease-editorial"
+        className="mobile-nav-panel fixed inset-y-0 end-0 z-40 flex w-[min(84vw,360px)] flex-col overflow-y-auto gap-6 border-s border-border bg-canvas px-page-x-sm py-24 transition-transform duration-300 ease-editorial"
       >
+        <button
+          type="button"
+          aria-label={closeLabel}
+          onClick={() => triggerRef.current?.focus()}
+          className="absolute end-2.5 top-3.5 flex h-11 w-11 items-center justify-center rounded-sm"
+        >
+          <X aria-hidden size={20} />
+        </button>
         {children}
       </div>
     </>
@@ -114,11 +119,11 @@ export function MobileMenuTrigger({
         type="button"
         aria-expanded={open}
         aria-controls="mobile-nav-panel"
-        aria-label={open ? closeLabel : label}
+        aria-label={label}
         onClick={() => setOpen((v) => !v)}
-        className="relative z-50 flex h-10 w-10 items-center justify-center rounded-sm focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2"
+        className="-me-2.5 flex h-11 w-11 bg-canvas/75 items-center justify-center rounded-sm focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2"
       >
-        {open ? <X aria-hidden size={20} /> : <Menu aria-hidden size={20} />}
+        <Menu aria-hidden size={20} />
       </button>
 
       {mounted ? createPortal(overlay, document.body) : null}

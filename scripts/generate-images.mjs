@@ -100,7 +100,7 @@ const assets = [
     out: "public/images/treatments/clarity-acne-protocol.jpg",
     ratio: "3:4",
     prompt:
-      "Photograph of a white LED light panel device resting on a bone-white surface, soft blue glow, minimal composition, soft daylight.",
+      "Photograph of a round white cotton pad on a bone-white surface, flat even light, minimal composition.",
   },
   {
     out: "public/images/treatments/luminous-pigmentation-correction.jpg",
@@ -118,7 +118,7 @@ const assets = [
     out: "public/images/treatments/line-relax.jpg",
     ratio: "3:4",
     prompt:
-      "Photograph of a fine glass syringe lying diagonally on a bone-white surface next to a folded cotton pad, soft daylight, minimal composition.",
+      "Close-up photograph of smooth white silk with one soft fold, soft even daylight, bone-white tones.",
   },
   {
     out: "public/images/treatments/renewal-rejuvenation-therapy.jpg",

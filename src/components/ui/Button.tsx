@@ -1,6 +1,7 @@
 import type { ComponentProps, ReactNode } from "react";
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/cn";
+import { isPlainHref } from "./Link";
 
 type Variant = "primary" | "secondary" | "whatsapp" | "outline-light";
 
@@ -14,7 +15,7 @@ type Variant = "primary" | "secondary" | "whatsapp" | "outline-light";
  * extra guard is needed here.
  */
 const base =
-  "inline-flex items-center justify-center gap-2 rounded-sm px-6 py-3 text-label uppercase scale-100 transition-[color,background-color,border-color,transform] duration-200 ease-editorial hover:scale-[1.02] active:scale-[0.97] active:duration-100 focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2";
+  "inline-flex items-center justify-center gap-2 rounded-sm px-6 py-3 text-label uppercase tracking-caps scale-100 transition-[color,background-color,border-color,transform] duration-200 ease-editorial hover:scale-[1.02] active:scale-[0.97] active:duration-100 focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2";
 
 const variants: Record<Variant, string> = {
   primary: "bg-accent text-canvas hover:bg-accent-hover",
@@ -46,9 +47,9 @@ export function Button({ variant = "primary", className, children, ...props }: B
 
   if (props.href) {
     const { href, external, ...rest } = props;
-    if (external) {
+    if (external || isPlainHref(href)) {
       return (
-        <a href={href} target="_blank" rel="noreferrer" className={classes} {...rest}>
+        <a href={href} {...(external && { target: "_blank", rel: "noreferrer" })} className={classes} {...rest}>
           {children}
         </a>
       );

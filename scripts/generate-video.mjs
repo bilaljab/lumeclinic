@@ -36,7 +36,7 @@ const KEY = (() => {
 
 const BASE = "https://api.ltx.io/v2";
 const SOURCE_IMAGE = "public/images/hero/hero-main-v3.jpg";
-const OUT_VIDEO = "public/videos/hero-loop.mp4";
+const OUT_VIDEO = "media-src/hero-loop.mp4";
 const TARGET_W = 1920;
 const TARGET_H = 1080;
 // Must match Hero.tsx's <Image style={{ objectPosition: "50% 17%" }} /> so

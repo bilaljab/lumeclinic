@@ -1,7 +1,8 @@
 "use client";
 
-import { forwardRef, useEffect, useRef, useState, type InputHTMLAttributes, type ReactNode } from "react";
-import { useForm } from "react-hook-form";
+import Image from "next/image";
+import { useEffect, useRef, useState, type ComponentProps, type FormEvent, type ReactNode } from "react";
+import { useForm, useWatch, type FieldErrors } from "react-hook-form";
 import { useLocale, useTranslations } from "next-intl";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/cn";
@@ -9,187 +10,195 @@ import { zodResolver } from "@/lib/formResolver";
 import { doctors } from "@/data/doctors";
 import { treatments } from "@/data/treatments";
 import { packages } from "@/data/packages";
-import { categoryLabels } from "@/data/concerns";
-import type { LocalizedText, TreatmentCategory } from "@/data/types";
+import { concernGroupLabels, primaryGroup } from "@/data/concerns";
+import type { LocalizedText } from "@/data/types";
 import { bookingWhatsAppMessage, buildWhatsAppLink } from "@/lib/whatsapp";
 import { useBookingIntent } from "./BookingIntentContext";
-import { bookingDefaults, bookingSchema, stepFields, type BookingFormValues } from "./schema";
+import {
+  applyIntent,
+  BOOKING_WINDOW_DAYS,
+  bookingDefaults,
+  bookingSchema,
+  daysFromToday,
+  stepFields,
+  timesOfDay,
+  type BookingFormValues,
+  type BookingIntent,
+} from "./schema";
 
-type T = ReturnType<typeof useTranslations>;
+const stepKeys = ["stepTreatment", "stepDoctor", "stepDate", "stepDetails"] as const;
+const legendKeys = ["fieldTreatment", "fieldDoctor", "fieldDate", "fieldDetails"] as const;
+const LAST_STEP = stepFields.length - 1;
+const dateLocale = { en: "en", ar: "ar-u-nu-latn-ca-gregory" };
 
-const STEP_COUNT = stepFields.length; // 4 form steps; a 5th "confirm" state follows submission
-const TREATMENT_CATEGORY_ORDER: TreatmentCategory[] = ["skin", "laser", "injectables", "body", "wellness"];
+const performs = (doctorSlug: string, treatmentSlug: string) =>
+  doctors.some((d) => d.slug === doctorSlug && d.treatmentSlugs.includes(treatmentSlug));
 
-function ProgressRail({ current, t }: { current: number; t: T }) {
-  const labels = ["stepTreatment", "stepDoctor", "stepDate", "stepDetails", "stepConfirm"] as const;
+function formatDay(day: string, lang: keyof LocalizedText, options: Intl.DateTimeFormatOptions) {
+  return new Date(`${day}T00:00`).toLocaleDateString(dateLocale[lang], options);
+}
+
+const inputClass =
+  "w-full rounded-sm border border-neutral/60 bg-canvas px-4 py-3 text-body transition-colors duration-200 hover:border-ink aria-invalid:border-accent";
+
+function Field({ label, error, id, className, ...props }: ComponentProps<"input"> & { label: string; error?: string }) {
   return (
-    <div>
-      <p className="sr-only" role="status">
-        {t("stepIndicator", { current: current + 1, total: labels.length })}
-      </p>
-      <ol className="flex gap-2" aria-hidden>
-        {labels.map((key, i) => (
-          <li
-            key={key}
-            className={cn(
-              "h-1 flex-1 rounded-full",
-              i <= current ? "bg-accent" : "bg-border",
-            )}
-            title={t(key)}
-          />
-        ))}
-      </ol>
+    <div className={className}>
+      <label htmlFor={id} className="mb-2 block text-body">
+        {label}
+      </label>
+      <input id={id} aria-invalid={Boolean(error)} aria-describedby={error ? `${id}-error` : undefined} className={inputClass} {...props} />
+      {error ? (
+        <p id={`${id}-error`} role="alert" className="mt-2 text-label text-accent">
+          {error}
+        </p>
+      ) : null}
     </div>
   );
 }
 
-const Field = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement> & { label: string; error?: string }>(
-  function Field({ label, error, id, className, ...props }, ref) {
-    return (
-      <div className="flex flex-col gap-2">
-        <label htmlFor={id} className="text-label uppercase tracking-label text-neutral">
-          {label}
-        </label>
-        <input
-          id={id}
-          ref={ref}
-          className={cn(
-            "border border-border bg-canvas px-4 py-3 text-body focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2",
-            className,
-          )}
-          {...props}
-        />
-        {error ? <p className="text-label text-accent">{error}</p> : null}
-      </div>
-    );
-  },
-);
-
-const OptionCard = forwardRef<
-  HTMLInputElement,
-  { active: boolean; children: ReactNode } & InputHTMLAttributes<HTMLInputElement>
->(function OptionCard({ active, children, ...inputProps }, ref) {
+function Option({ children, className, ...input }: ComponentProps<"input"> & { children: ReactNode }) {
   return (
     <label
       className={cn(
-        "cursor-pointer rounded-sm border px-4 py-3 text-body transition-colors duration-200 ease-out focus-within:outline-2 focus-within:outline-accent focus-within:outline-offset-2",
-        active ? "border-accent text-accent" : "border-border text-ink hover:border-ink",
+        "flex min-h-12 cursor-pointer items-center gap-4 rounded-sm border border-border px-4 py-2.5 text-body transition-colors duration-200 hover:border-ink",
+        "has-checked:border-accent has-checked:bg-accent has-checked:text-canvas has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent",
+        className,
       )}
     >
-      <input ref={ref} type="radio" className="sr-only" {...inputProps} />
+      <input type="radio" className="sr-only" {...input} />
       {children}
     </label>
   );
-});
+}
 
-/** PRD §6, §13, §17 — mock booking flow: Treatment → Doctor → Date → Details → Confirmation. No backend. */
+/** PRD §6, §13, §17. Mock booking flow: Treatment, Doctor, Date, Details, Confirmation. No backend. */
 export function BookingFlow() {
   const lang = useLocale() as keyof LocalizedText;
   const t = useTranslations("booking");
-  const tCta = useTranslations("cta");
+  const cta = useTranslations("cta");
+  const { intent } = useBookingIntent();
+
   const [step, setStep] = useState(0);
+  const [reached, setReached] = useState(0);
   const [submitted, setSubmitted] = useState<BookingFormValues | null>(null);
+  const [appliedIntent, setAppliedIntent] = useState<BookingIntent | null>(null);
+  const panelRef = useRef<HTMLFieldSetElement>(null);
+  const confirmRef = useRef<HTMLHeadingElement>(null);
 
   const {
     register,
     handleSubmit,
     trigger,
-    watch,
+    control,
+    getValues,
     setValue,
-    setFocus,
+    reset,
     formState: { errors },
   } = useForm<BookingFormValues>({
     resolver: zodResolver(bookingSchema),
     defaultValues: bookingDefaults,
-    mode: "onBlur",
+    mode: "onTouched",
   });
+  const values = useWatch({ control }) as BookingFormValues;
 
-  const { intent } = useBookingIntent();
-  const appliedIntent = useRef(false);
-
-  // Runs once, the first time a CTA elsewhere on the page records an intent —
-  // prefills the fields already answered and skips straight past those steps,
-  // so the visitor is never asked to re-pick a treatment/doctor they already
-  // chose in the Explorer, Doctors, or Packages section.
+  // Every booking button on the page records an intent. Each press reopens the
+  // form at the first question still unanswered; no other answer is touched.
+  if (intent && intent !== appliedIntent) {
+    const { step: next } = applyIntent(values, reached, intent, performs);
+    setAppliedIntent(intent);
+    setStep(next);
+    setReached((r) => Math.max(r, next));
+    setSubmitted(null);
+  }
   useEffect(() => {
-    const hasIntent = intent.treatmentSlug || intent.doctorSlug || intent.packageSlug;
-    if (!hasIntent || appliedIntent.current) return;
-    appliedIntent.current = true;
+    if (!intent) return;
+    const { values: next } = applyIntent(getValues(), 0, intent, performs);
+    setValue("treatmentSlug", next.treatmentSlug);
+    setValue("doctorSlug", next.doctorSlug);
+    setValue("packageSlug", next.packageSlug);
+  }, [intent, getValues, setValue]);
 
-    if (intent.treatmentSlug) setValue("treatmentSlug", intent.treatmentSlug);
-    if (intent.doctorSlug) setValue("doctorSlug", intent.doctorSlug);
-    if (intent.packageSlug) setValue("packageSlug", intent.packageSlug);
+  useEffect(() => {
+    if (submitted) confirmRef.current?.focus();
+  }, [submitted]);
 
-    if (intent.doctorSlug) setStep(2);
-    else if (intent.treatmentSlug) setStep(1);
-  }, [intent, setValue]);
+  const shown = submitted ?? values;
+  const treatment = treatments.find((tr) => tr.slug === shown.treatmentSlug);
+  const doctor = doctors.find((d) => d.slug === shown.doctorSlug);
+  const pkg = packages.find((p) => p.slug === shown.packageSlug);
+  const wanted = pkg?.treatmentSlugs ?? (treatment ? [treatment.slug] : []);
+  const recommended = doctors.filter((d) => wanted.some((slug) => d.treatmentSlugs.includes(slug)));
+  // carried over from a button or an earlier step, and not the question on screen
+  const chosen = [step > 0 ? (pkg ?? treatment)?.name[lang] : undefined, step !== 1 ? doctor?.name[lang] : undefined].filter(
+    (name) => name !== undefined,
+  );
+  const answers = [
+    pkg?.name[lang] ?? treatment?.name[lang] ?? t("notSure"),
+    doctor?.name[lang] ?? t("noPreference"),
+    values.date && !errors.date ? formatDay(values.date, lang, { day: "numeric", month: "long" }) : "",
+    "",
+  ];
 
-  const intentPackage = intent.packageSlug ? packages.find((p) => p.slug === intent.packageSlug) : undefined;
-  const intentTreatment = intent.treatmentSlug
-    ? treatments.find((tr) => tr.slug === intent.treatmentSlug)
-    : undefined;
-
-  async function goNext() {
-    const fields = stepFields[step];
-    const valid = await trigger(fields);
-    if (valid) {
-      setStep((s) => Math.min(s + 1, STEP_COUNT - 1));
-      return;
-    }
-    const firstInvalid = fields.find((f) => errors[f]) ?? fields[0];
-    setFocus(firstInvalid);
+  function goTo(next: number) {
+    setStep(next);
+    setReached((r) => Math.max(r, next));
+    // the previous step's controls are gone, so hand focus to the new question
+    requestAnimationFrame(() => panelRef.current?.focus({ preventScroll: true }));
   }
 
-  function goBack() {
-    setStep((s) => Math.max(s - 1, 0));
+  async function onSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (step < LAST_STEP) {
+      if (await trigger(stepFields[step], { shouldFocus: true })) goTo(step + 1);
+      return;
+    }
+    await handleSubmit((sent) => {
+      setSubmitted(sent);
+      // the next request starts clean, but nobody should have to retype their own details
+      reset({ ...bookingDefaults, name: sent.name, phone: sent.phone, email: sent.email });
+      setReached(0);
+    }, (invalid: FieldErrors<BookingFormValues>) => {
+      const first = stepFields.findIndex((fields) => fields.some((field) => invalid[field]));
+      if (first >= 0 && first < LAST_STEP) goTo(first);
+    })(event);
   }
 
   if (submitted) {
-    const treatment = treatments.find((tr) => tr.slug === submitted.treatmentSlug);
-    const doctor = doctors.find((d) => d.slug === submitted.doctorSlug);
-    const pkg = submitted.packageSlug ? packages.find((p) => p.slug === submitted.packageSlug) : undefined;
+    const summary = [
+      pkg ? [t("stepPackage"), pkg.name[lang]] : null,
+      pkg ? null : [t("stepTreatment"), answers[0]],
+      [t("stepDoctor"), answers[1]],
+      [t("stepDate"), formatDay(submitted.date, lang, { dateStyle: "long" })],
+      [t("fieldTime"), t(`time.${submitted.time || "any"}`)],
+      [t("fieldName"), submitted.name],
+    ].filter((row): row is string[] => row !== null);
 
     return (
-      <div className="flex flex-col gap-6">
-        <ProgressRail current={STEP_COUNT} t={t} />
-        <h3 className="font-display text-display-m">{t("confirmTitle")}</h3>
-        <p className="max-w-md text-body text-ink/80">{t("confirmBody")}</p>
-
-        <dl className="grid grid-cols-2 gap-x-4 gap-y-2 border-t border-border pt-4 text-body">
-          {pkg ? (
-            <>
-              <dt className="text-label uppercase tracking-label text-neutral">{t("stepPackage")}</dt>
-              <dd>{pkg.name[lang]}</dd>
-            </>
-          ) : null}
-          <dt className="text-label uppercase tracking-label text-neutral">{t("stepTreatment")}</dt>
-          <dd>{treatment ? treatment.name[lang] : t("notSure")}</dd>
-          <dt className="text-label uppercase tracking-label text-neutral">{t("stepDoctor")}</dt>
-          <dd>{doctor ? doctor.name[lang] : t("noPreference")}</dd>
-          <dt className="text-label uppercase tracking-label text-neutral">{t("stepDate")}</dt>
-          <dd>
-            {new Date(submitted.date).toLocaleDateString(lang === "ar" ? "ar" : "en", {
-              dateStyle: "long",
-            })}
-          </dd>
-          <dt className="text-label uppercase tracking-label text-neutral">{t("fieldName")}</dt>
-          <dd>{submitted.name}</dd>
+      <div>
+        <h4 ref={confirmRef} tabIndex={-1} className="font-display text-display-l outline-none">
+          {t("confirmTitle")}
+        </h4>
+        <p className="mt-4 max-w-md text-body text-ink/85">{t("confirmBody")}</p>
+        <dl className="mt-8 divide-y divide-border border-y border-border text-body">
+          {[...summary, [t("fieldPhone"), submitted.phone]].map(([label, value]) => (
+            <div key={label} className="flex justify-between gap-6 py-3">
+              <dt className="text-neutral">{label}</dt>
+              <dd className="text-end">
+                <bdi>{value}</bdi>
+              </dd>
+            </div>
+          ))}
         </dl>
-
-        <div className="flex flex-wrap gap-4">
-          <Button
-            href={buildWhatsAppLink(lang, bookingWhatsAppMessage(treatment?.name ?? null))}
-            external
-            variant="whatsapp"
-          >
-            {tCta("whatsapp")}
+        <div className="mt-8 flex flex-wrap gap-3">
+          <Button href={buildWhatsAppLink(lang, bookingWhatsAppMessage(summary))} external>
+            {cta("whatsapp")}
           </Button>
           <Button
-            type="button"
             variant="secondary"
             onClick={() => {
               setSubmitted(null);
-              setStep(0);
+              goTo(0);
             }}
           >
             {t("newRequest")}
@@ -199,145 +208,167 @@ export function BookingFlow() {
     );
   }
 
+  const nextDays = Array.from({ length: 6 }, (_, i) => daysFromToday(i + 1));
+
   return (
-    <form onSubmit={handleSubmit((values) => setSubmitted(values))} className="flex flex-col gap-8">
-      <ProgressRail current={step} t={t} />
+    <form onSubmit={onSubmit} noValidate>
+      <p className="sr-only" role="status">
+        {t("stepIndicator", { current: step + 1, total: stepKeys.length, name: t(stepKeys[step]) })}
+      </p>
+      <ol className="grid grid-cols-4 gap-2">
+        {stepKeys.map((key, i) => (
+          <li key={key}>
+            <button
+              type="button"
+              disabled={i > reached && !(i === 1 && doctor)}
+              aria-current={i === step ? "step" : undefined}
+              onClick={() => goTo(i)}
+              className={cn(
+                "flex h-full w-full flex-col items-start border-t-2 pt-3 pb-2 text-start transition-colors duration-200",
+                i <= step ? "border-accent" : "border-border",
+                i === step ? "text-accent" : "text-neutral enabled:hover:text-ink",
+              )}
+            >
+              <span className="block text-label sm:text-body">{t(key)}</span>
+              {i < reached || (i === 1 && doctor) || (i === 2 && answers[2]) ? (
+                <span className="mt-0.5 hidden w-full truncate text-label text-neutral sm:block">{answers[i]}</span>
+              ) : null}
+            </button>
+          </li>
+        ))}
+      </ol>
 
-      {intentTreatment || intentPackage ? (
-        <p className="border border-accent/30 bg-accent/5 px-4 py-3 text-label uppercase tracking-label text-accent">
-          {t("prefilledNotice", {
-            item: intentPackage ? intentPackage.name[lang] : (intentTreatment?.name[lang] ?? ""),
-          })}
-        </p>
-      ) : null}
+      <fieldset ref={panelRef} tabIndex={-1} className="mt-8 min-w-0 outline-none">
+        <legend className="mb-5 text-body-l font-medium">{t(legendKeys[step])}</legend>
 
-      {step === 0 ? (
-        <fieldset className="flex flex-col gap-6">
-          <legend className="mb-1 text-label uppercase tracking-label text-neutral">
-            {t("fieldTreatment")}
-          </legend>
-          <div className="grid gap-3 sm:grid-cols-2">
-            <OptionCard value="" active={watch("treatmentSlug") === ""} {...register("treatmentSlug")}>
-              {t("notSure")}
-            </OptionCard>
-          </div>
-          {/* Grouped by category instead of one flat 8-option list (post-audit
-              choice-architecture fix) — every treatment stays reachable, but
-              chunked into ~5 small groups instead of one long scan. */}
-          {TREATMENT_CATEGORY_ORDER.map((category) => {
-            const inCategory = treatments.filter((tr) => tr.category === category);
-            if (inCategory.length === 0) return null;
-            return (
-              <div key={category} className="flex flex-col gap-3">
-                <p className="text-label uppercase tracking-label text-accent">
-                  {categoryLabels[category][lang]}
-                </p>
-                <div className="grid gap-3 sm:grid-cols-2">
-                  {inCategory.map((tr) => (
-                    <OptionCard
-                      key={tr.slug}
-                      value={tr.slug}
-                      active={watch("treatmentSlug") === tr.slug}
-                      {...register("treatmentSlug")}
-                    >
-                      {tr.name[lang]}
-                    </OptionCard>
-                  ))}
-                </div>
-              </div>
-            );
-          })}
-        </fieldset>
-      ) : null}
+        {chosen.length > 0 ? (
+          <p className="-mt-3 mb-5 text-body text-neutral">{t("chosenSoFar", { list: new Intl.ListFormat(lang).format(chosen) })}</p>
+        ) : null}
 
-      {step === 1 ? (
-        <fieldset className="flex flex-col gap-3">
-          <legend className="mb-1 text-label uppercase tracking-label text-neutral">
-            {t("fieldDoctor")}
-          </legend>
-          <div className="grid gap-3 sm:grid-cols-2">
-            <OptionCard value="" active={watch("doctorSlug") === ""} {...register("doctorSlug")}>
-              {t("noPreference")}
-            </OptionCard>
-            {doctors.map((d) => (
-              <OptionCard
-                key={d.slug}
-                value={d.slug}
-                active={watch("doctorSlug") === d.slug}
-                {...register("doctorSlug")}
-              >
-                {d.name[lang]}
-              </OptionCard>
+        {step === 0 ? (
+          <div className="grid gap-2 sm:grid-cols-2">
+            {/* picking a treatment by hand replaces a program chosen earlier */}
+            {treatments.map((tr) => (
+              <Option key={tr.slug} value={tr.slug} {...register("treatmentSlug", { onChange: () => setValue("packageSlug", "") })}>
+                <span className="flex w-full flex-col">
+                  {tr.name[lang]}
+                  <span className="hidden text-label opacity-75 sm:block">{concernGroupLabels[primaryGroup(tr)][lang]}</span>
+                </span>
+              </Option>
             ))}
+            <Option value="" {...register("treatmentSlug", { onChange: () => setValue("packageSlug", "") })}>
+              {t("notSure")}
+            </Option>
           </div>
-        </fieldset>
-      ) : null}
+        ) : null}
 
-      {step === 2 ? (
-        <Field
-          id="date"
-          type="date"
-          label={t("fieldDate")}
-          error={errors.date ? t("errorDate") : undefined}
-          className="max-w-xs"
-          min={new Date().toISOString().slice(0, 10)}
-          {...register("date")}
-        />
-      ) : null}
+        {step === 1 ? (
+          <div className="grid gap-2">
+            {[...recommended, ...doctors.filter((d) => !recommended.includes(d))].map((d) => (
+              <Option key={d.slug} value={d.slug} {...register("doctorSlug")}>
+                <Image src={d.portrait} alt="" width={56} height={56} className="h-14 w-14 shrink-0 object-cover object-top" />
+                <span className="flex flex-col">
+                  {d.name[lang]}
+                  <span className="text-label opacity-75">{d.specialty[lang]}</span>
+                </span>
+                {recommended.includes(d) ? <span className="ms-auto max-w-[9rem] text-end text-label">{t("doctorMatch")}</span> : null}
+              </Option>
+            ))}
+            <Option value="" {...register("doctorSlug")}>
+              {t("noPreference")}
+            </Option>
+          </div>
+        ) : null}
 
-      {step === 3 ? (
-        <div className="grid gap-5 sm:grid-cols-2">
-          <Field
-            id="name"
-            label={t("fieldName")}
-            error={errors.name ? t("errorRequired") : undefined}
-            {...register("name")}
-          />
-          <Field
-            id="phone"
-            type="tel"
-            label={t("fieldPhone")}
-            placeholder="+966 5X XXX XXXX"
-            error={errors.phone ? t("errorPhone") : undefined}
-            {...register("phone")}
-          />
-          <Field
-            id="email"
-            type="email"
-            label={t("fieldEmail")}
-            error={errors.email ? t("errorEmail") : undefined}
-            {...register("email")}
-          />
-          <div className="flex flex-col gap-2 sm:col-span-2">
-            <label htmlFor="notes" className="text-label uppercase tracking-label text-neutral">
-              {t("fieldNotes")}
-            </label>
-            <textarea
-              id="notes"
-              rows={3}
-              maxLength={500}
-              className="border border-border bg-canvas px-4 py-3 text-body focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2"
-              {...register("notes")}
+        {step === 2 ? (
+          <>
+            <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
+              {nextDays.map((day) => (
+                <button
+                  key={day}
+                  type="button"
+                  aria-pressed={values.date === day}
+                  onClick={() => setValue("date", day, { shouldValidate: true })}
+                  className="flex flex-col items-center rounded-sm border border-border py-3 transition-colors duration-200 hover:border-ink aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-canvas"
+                >
+                  <span className="text-label">{formatDay(day, lang, { weekday: "short" })}</span>
+                  <span className="font-display text-display-m">{formatDay(day, lang, { day: "numeric" })}</span>
+                  <span className="text-label">{formatDay(day, lang, { month: "short" })}</span>
+                </button>
+              ))}
+            </div>
+            <Field
+              id="date"
+              type="date"
+              label={t("otherDate")}
+              error={errors.date ? t("errorDate", { days: BOOKING_WINDOW_DAYS }) : undefined}
+              className="mt-6 max-w-xs"
+              min={daysFromToday(0)}
+              max={daysFromToday(BOOKING_WINDOW_DAYS)}
+              {...register("date")}
             />
-          </div>
-        </div>
-      ) : null}
+            <div role="radiogroup" aria-labelledby="time-label" className="mt-6">
+              <p id="time-label" className="mb-2 text-body">
+                {t("fieldTime")}
+              </p>
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                {timesOfDay.map((time) => (
+                  <Option key={time} value={time} {...register("time")}>
+                    {t(`time.${time || "any"}`)}
+                  </Option>
+                ))}
+              </div>
+            </div>
+          </>
+        ) : null}
 
-      <div className="flex gap-4">
+        {step === 3 ? (
+          <div className="grid gap-5 sm:grid-cols-2">
+            <Field
+              id="name"
+              autoComplete="name"
+              required
+              label={t("fieldName")}
+              error={errors.name ? t("errorRequired") : undefined}
+              className="sm:col-span-2"
+              {...register("name")}
+            />
+            <Field
+              id="phone"
+              type="tel"
+              autoComplete="tel"
+              required
+              dir="ltr"
+              label={t("fieldPhone")}
+              error={errors.phone ? t("errorPhone") : undefined}
+              {...register("phone")}
+            />
+            <Field
+              id="email"
+              type="email"
+              autoComplete="email"
+              dir="ltr"
+              label={t("fieldEmail")}
+              error={errors.email ? t("errorEmail") : undefined}
+              {...register("email")}
+            />
+            <div className="sm:col-span-2">
+              <label htmlFor="notes" className="mb-2 block text-body">
+                {t("fieldNotes")}
+              </label>
+              <textarea id="notes" rows={3} maxLength={500} className={inputClass} {...register("notes")} />
+            </div>
+          </div>
+        ) : null}
+      </fieldset>
+
+      <div className="mt-8 flex gap-3">
+        <Button type="submit">{step < LAST_STEP ? t("next") : t("submit")}</Button>
         {step > 0 ? (
-          <Button type="button" variant="secondary" onClick={goBack}>
+          <Button variant="secondary" onClick={() => goTo(step - 1)}>
             {t("back")}
           </Button>
         ) : null}
-        {step < STEP_COUNT - 1 ? (
-          <Button type="button" variant="primary" onClick={goNext}>
-            {t("next")}
-          </Button>
-        ) : (
-          <Button type="submit" variant="primary">
-            {t("submit")}
-          </Button>
-        )}
       </div>
     </form>
   );

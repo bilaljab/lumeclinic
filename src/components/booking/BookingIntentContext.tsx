@@ -1,34 +1,24 @@
 "use client";
 
 import { createContext, useContext, useState, type ReactNode } from "react";
-
-export type BookingIntent = {
-  treatmentSlug: string;
-  doctorSlug: string;
-  packageSlug: string;
-};
-
-const emptyIntent: BookingIntent = { treatmentSlug: "", doctorSlug: "", packageSlug: "" };
+import type { BookingIntent } from "./schema";
 
 const BookingIntentCtx = createContext<{
-  intent: BookingIntent;
-  setIntent: (patch: Partial<BookingIntent>) => void;
+  intent: BookingIntent | null;
+  setIntent: (intent: BookingIntent) => void;
 } | null>(null);
 
 /**
- * Page-wide booking intent — lets a Treatment/Doctor/Package CTA elsewhere on
- * the page preselect the booking form's fields instead of only handing off to
- * WhatsApp. Plain context + local state (no URL/localStorage): it only needs
- * to survive an in-page anchor scroll to #booking-form, not a reload.
+ * Carries the latest booking button press to the form. It holds only what that
+ * one button named; the form owns every other answer (see applyIntent). Plain
+ * state, because it only has to survive an in-page scroll to #booking-form.
  */
 export function BookingIntentProvider({ children }: { children: ReactNode }) {
-  const [intent, setIntentState] = useState<BookingIntent>(emptyIntent);
+  const [intent, setIntent] = useState<BookingIntent | null>(null);
+  // a copy, so pressing the same button twice still registers as a new press
+  const press = (next: BookingIntent) => setIntent({ ...next });
 
-  function setIntent(patch: Partial<BookingIntent>) {
-    setIntentState((prev) => ({ ...prev, ...patch }));
-  }
-
-  return <BookingIntentCtx.Provider value={{ intent, setIntent }}>{children}</BookingIntentCtx.Provider>;
+  return <BookingIntentCtx.Provider value={{ intent, setIntent: press }}>{children}</BookingIntentCtx.Provider>;
 }
 
 export function useBookingIntent() {
