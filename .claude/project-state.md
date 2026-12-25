@@ -34,6 +34,11 @@ The owner reported the "See it change" screen stuttering while scrolling, and as
 - **Checking.** Browser screenshots repaint the page, so they cannot show this kind of glitch. Look at the real display too.
 - **Open.** A brand-new Chrome profile still freezes once, for 0.2 to 0.3 s, just before the scene on the first visit. It also happens with the scene's photographs removed, and did not occur with a warm profile.
 
+### Tab icon and hosting (2026-12-25)
+
+- The default Next.js icon is replaced by the wordmark's L (Fraunces, canvas on accent): `icon.svg`, `favicon.ico` and `apple-icon.png` in `src/app/`. They are brand files, so swap all three per client.
+- The site is live at https://lumeclinics.netlify.app, on Netlify. It showed the redesign minutes after `master` was pushed, so treat a push to `master` as a publish.
+
 ### Phase 12b — Independent Review Fixes (2026-12-25)
 
 Brief: "get a fresh agent to pick it apart, and fix whatever's weakest". One fresh reviewer scored the Phase 12 page 6/10 with 15 ranked findings. Each was checked before being acted on.
